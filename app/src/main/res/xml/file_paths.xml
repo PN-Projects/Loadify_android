@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the folders Loadify itself saves into on Android 8-9. -->
+<paths>
+    <external-path name="movies" path="Movies/Loadify/" />
+    <external-path name="music" path="Music/Loadify/" />
+    <external-path name="downloads" path="Download/Loadify/" />
+</paths>

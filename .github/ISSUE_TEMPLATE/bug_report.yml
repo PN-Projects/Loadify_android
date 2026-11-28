@@ -1,0 +1,65 @@
+name: Bug report
+description: Something in Loadify doesn't work as expected
+title: "bug: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Loadify. Please search existing issues first.
+        **Security problems must NOT be reported here**: use a private security advisory (see README, Security).
+  - type: input
+    id: version
+    attributes:
+      label: Loadify version
+      description: Settings, About (e.g. 1.2.3 and the yt-dlp version shown there)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: e.g. Pixel 7, Android 15
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Get / Analyze, Options, Playlist, Batch, Active downloads, History, Settings, Notifications, Other]
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      description: The website the link was from (domain only, no private links)
+      placeholder: e.g. vimeo.com
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Paste a link\n2. Tap Analyze\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots (optional)
+      description: Settings, Export logs. Remove any personal data first.
+      render: text
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I follow the Code of Conduct in the README.
+          required: true

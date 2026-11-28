@@ -1,0 +1,2 @@
+[vist#0:0/webp @ 0x7229] [dec:webp @ 0x7229] Decode error rate 1 exceeds maximum 0.666667
+ERROR: Postprocessing: Conversion failed!

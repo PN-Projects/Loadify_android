@@ -1,0 +1,109 @@
+# URL variant fixtures (docs/10 §8). Format:  input  |  expected probe URL  |  kind  [|  extras]
+# expected = INVALID means no http(s) URL may be extracted. extras: playlist=<url>, audio
+# Synthetic ids only: these tests never touch the network.
+
+# --- YouTube: single videos in every shape
+https://www.youtube.com/watch?v=abcdefghijk | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://youtube.com/watch?v=abcdefghijk&feature=share | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://m.youtube.com/watch?v=abcdefghijk&t=42s | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://youtu.be/abcdefghijk | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://youtu.be/abcdefghijk?si=XyZ123abc | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://youtu.be/abcdefghijk?t=10 | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://www.youtube.com/shorts/abcdefghijk | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://youtube.com/shorts/abcdefghijk?feature=share | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://www.youtube.com/live/abcdefghijk?si=abc | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://www.youtube.com/embed/abcdefghijk | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://www.youtube-nocookie.com/embed/abcdefghijk | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://www.youtube.com/v/abcdefghijk | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://www.youtube.com/watch?app=desktop&v=abcdefghijk | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+HTTPS://WWW.YOUTUBE.COM/watch?v=abcdefghijk | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://www.youtube.com/watch?v=abcdefghijk#t=30 | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+https://www.youtube.com/clip/UgkxAbcDef | https://www.youtube.com/clip/UgkxAbcDef | SINGLE
+https://music.youtube.com/watch?v=abcdefghijk&feature=share | https://www.youtube.com/watch?v=abcdefghijk | SINGLE | audio
+
+# --- YouTube: playlists and channels
+https://www.youtube.com/watch?v=abcdefghijk&list=PLxyz123&index=3 | https://www.youtube.com/watch?v=abcdefghijk | SINGLE | playlist=https://www.youtube.com/playlist?list=PLxyz123
+https://youtu.be/abcdefghijk?list=PLxyz123 | https://www.youtube.com/watch?v=abcdefghijk | SINGLE | playlist=https://www.youtube.com/playlist?list=PLxyz123
+https://www.youtube.com/playlist?list=PLxyz123 | https://www.youtube.com/playlist?list=PLxyz123 | PLAYLIST
+https://music.youtube.com/playlist?list=OLAK5uy_abc | https://www.youtube.com/playlist?list=OLAK5uy_abc | PLAYLIST | audio
+https://www.youtube.com/@SomeChannel | https://www.youtube.com/@SomeChannel | PLAYLIST
+https://www.youtube.com/@SomeChannel/videos | https://www.youtube.com/@SomeChannel/videos | PLAYLIST
+https://www.youtube.com/channel/UCabc123 | https://www.youtube.com/channel/UCabc123 | PLAYLIST
+
+# --- Instagram
+https://www.instagram.com/reel/C1a2B3c4D5e/ | https://www.instagram.com/reel/C1a2B3c4D5e/ | SINGLE
+https://www.instagram.com/reel/C1a2B3c4D5e/?igsh=MWQ1ZGUxMzBkMA== | https://www.instagram.com/reel/C1a2B3c4D5e/ | SINGLE
+https://instagram.com/reels/C1a2B3c4D5e | https://www.instagram.com/reel/C1a2B3c4D5e/ | SINGLE
+https://www.instagram.com/p/C1a2B3c4D5e/?utm_source=ig_web_copy_link | https://www.instagram.com/p/C1a2B3c4D5e/ | SINGLE
+https://www.instagram.com/tv/C1a2B3c4D5e | https://www.instagram.com/tv/C1a2B3c4D5e/ | SINGLE
+https://www.instagram.com/someuser/reel/C1a2B3c4D5e/ | https://www.instagram.com/reel/C1a2B3c4D5e/ | SINGLE
+https://www.instagram.com/someuser/p/C1a2B3c4D5e/ | https://www.instagram.com/p/C1a2B3c4D5e/ | SINGLE
+https://m.instagram.com/reel/C1a2B3c4D5e/?igshid=abc | https://www.instagram.com/reel/C1a2B3c4D5e/ | SINGLE
+https://www.instagram.com/stories/someuser/3141592653589793238/ | https://www.instagram.com/stories/someuser/3141592653589793238/ | SINGLE
+https://www.instagram.com/share/reel/BAabc123/ | https://www.instagram.com/share/reel/BAabc123/ | REDIRECT
+https://www.instagram.com/share/p/BAabc123 | https://www.instagram.com/share/p/BAabc123 | REDIRECT
+
+# --- TikTok
+https://vm.tiktok.com/ZMabc123/ | https://vm.tiktok.com/ZMabc123/ | REDIRECT
+https://vt.tiktok.com/ZSabc123/ | https://vt.tiktok.com/ZSabc123/ | REDIRECT
+https://www.tiktok.com/t/ZTabc123/ | https://www.tiktok.com/t/ZTabc123/ | REDIRECT
+https://www.tiktok.com/@someuser/video/7300000000000000000?is_from_webapp=1&sender_device=pc | https://www.tiktok.com/@someuser/video/7300000000000000000 | SINGLE
+https://m.tiktok.com/@someuser/video/7300000000000000000 | https://www.tiktok.com/@someuser/video/7300000000000000000 | SINGLE
+https://www.tiktok.com/@someuser | https://www.tiktok.com/@someuser | PLAYLIST
+
+# --- Facebook
+https://fb.watch/abcDEF123/ | https://fb.watch/abcDEF123/ | REDIRECT
+https://www.facebook.com/share/v/1AbCdEf/ | https://www.facebook.com/share/v/1AbCdEf/ | REDIRECT
+https://www.facebook.com/share/r/1AbCdEf/ | https://www.facebook.com/share/r/1AbCdEf/ | REDIRECT
+https://m.facebook.com/watch/?v=123456789 | https://www.facebook.com/watch/?v=123456789 | SINGLE
+https://www.facebook.com/reel/123456789?mibextid=abc | https://www.facebook.com/reel/123456789 | SINGLE
+https://www.facebook.com/somepage/videos/123456789/ | https://www.facebook.com/somepage/videos/123456789/ | SINGLE
+
+# --- X / Twitter
+https://twitter.com/someuser/status/1700000000000000000?s=20&t=abcdef | https://x.com/someuser/status/1700000000000000000 | SINGLE
+https://mobile.twitter.com/someuser/status/1700000000000000000 | https://x.com/someuser/status/1700000000000000000 | SINGLE
+https://x.com/someuser/status/1700000000000000000?s=46 | https://x.com/someuser/status/1700000000000000000 | SINGLE
+https://t.co/AbC123xyz | https://t.co/AbC123xyz | REDIRECT
+
+# --- Shorteners and other sites
+https://bit.ly/3AbCdEf | https://bit.ly/3AbCdEf | REDIRECT
+https://tinyurl.com/abc123 | https://tinyurl.com/abc123 | REDIRECT
+https://www.reddit.com/r/videos/comments/abc123/some_title/ | https://www.reddit.com/r/videos/comments/abc123/some_title/ | SINGLE
+https://old.reddit.com/r/videos/comments/abc123/some_title/?share_id=xyz | https://www.reddit.com/r/videos/comments/abc123/some_title/ | SINGLE
+https://www.reddit.com/r/videos/s/AbCdEf123 | https://www.reddit.com/r/videos/s/AbCdEf123 | REDIRECT
+https://redd.it/abc123 | https://redd.it/abc123 | REDIRECT
+https://vimeo.com/123456789 | https://vimeo.com/123456789 | UNKNOWN
+https://www.dailymotion.com/video/x8abc12 | https://www.dailymotion.com/video/x8abc12 | UNKNOWN
+https://soundcloud.com/artist/track-name?utm_source=clipboard&utm_medium=text | https://soundcloud.com/artist/track-name | UNKNOWN
+https://on.soundcloud.com/AbC123 | https://on.soundcloud.com/AbC123 | REDIRECT
+https://www.google.com/amp/s/www.example.com/news/story.amp.html | https://www.example.com/news/story.amp.html | UNKNOWN
+
+# --- Direct media, manifests, unknown hosts (never rejected)
+https://example.com/media/video.mp4 | https://example.com/media/video.mp4 | UNKNOWN
+https://cdn.example.com/stream/master.m3u8?token=abc | https://cdn.example.com/stream/master.m3u8?token=abc | UNKNOWN
+https://cdn.example.com/dash/manifest.mpd | https://cdn.example.com/dash/manifest.mpd | UNKNOWN
+https://example.com/page?fbclid=IwAR123&id=5 | https://example.com/page?id=5 | UNKNOWN
+https://example.com:443/x | https://example.com/x | UNKNOWN
+http://example.com:8080/x | http://example.com:8080/x | UNKNOWN
+https://user:pass@example.com/x | https://example.com/x | UNKNOWN
+https://bücher.example/film | https://bücher.example/film | UNKNOWN
+https://example.com/a#section | https://example.com/a#section | UNKNOWN
+https://[2001:db8::1]/video | https://[2001:db8::1]/video | UNKNOWN
+
+# --- URLs embedded in text, punctuation, scheme-less
+Check this out: https://youtu.be/abcdefghijk. | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+(see https://example.com/page_(video)) | https://example.com/page_(video) | UNKNOWN
+"https://example.com/a" | https://example.com/a | UNKNOWN
+<https://example.com/b> | https://example.com/b | UNKNOWN
+wow!!! https://x.com/someuser/status/1700000000000000000?s=46… | https://x.com/someuser/status/1700000000000000000 | SINGLE
+youtube.com/watch?v=abcdefghijk | https://www.youtube.com/watch?v=abcdefghijk | SINGLE
+www.example.com/video | https://www.example.com/video | UNKNOWN
+
+# --- Invalid input
+javascript:alert(1) | INVALID
+ftp://example.com/file.mp4 | INVALID
+file:///sdcard/x.mp4 | INVALID
+data:text/html,hi | INVALID
+hello world | INVALID
+https:// | INVALID
+just some words with a dot. | INVALID

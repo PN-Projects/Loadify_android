@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from assets/illustrations/empty-search.svg by tools/svg2vector.py. Do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+    <path android:pathData="M36,72a36,36 0 1,0 72,0a36,36 0 1,0 -72,0Z"
+        android:strokeColor="#FF4A4055"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path android:pathData="m100 100 28 28"
+        android:strokeColor="#FFE23FC4"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M58 72h28"
+        android:strokeColor="#FF7C5CE6"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M129,36a3,3 0 1,0 6,0a3,3 0 1,0 -6,0Z"
+        android:fillColor="#FF8E1F7B" />
+</vector>

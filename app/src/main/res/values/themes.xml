@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#FF0B0A0E</color>
+
+    <!--
+      Window theme: Ink everywhere so no white flash before Compose draws.
+      System-bar styling is applied in code by enableEdgeToEdge() so it works on every API level.
+    -->
+    <style name="Theme.Loadify" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:colorBackground">@color/ink</item>
+    </style>
+
+    <!-- Android 12 SplashScreen API: Ink background + the mark, system fade only. -->
+    <style name="Theme.Loadify.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ink</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Loadify</item>
+    </style>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from assets/illustrations/empty-history.svg by tools/svg2vector.py. Do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+    <path android:pathData="M32 92 46 50h68l14 42v26a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8Z"
+        android:strokeColor="#FF4A4055"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M32 92h30a18 18 0 0 0 36 0h30"
+        android:strokeColor="#FF2B2433"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M80 30v22m0 0-8-8m8 8 8-8"
+        android:strokeColor="#FFE23FC4"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M126,34a4,4 0 1,0 8,0a4,4 0 1,0 -8,0Z"
+        android:fillColor="#FF7C5CE6" />
+</vector>

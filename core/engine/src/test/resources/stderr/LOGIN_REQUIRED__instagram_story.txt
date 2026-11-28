@@ -1,0 +1,1 @@
+ERROR: [instagram:story] someuser: You need to log in to access this content. Use --cookies-from-browser or --cookies for the authentication.

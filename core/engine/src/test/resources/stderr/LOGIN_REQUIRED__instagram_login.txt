@@ -1,0 +1,2 @@
+WARNING: [Instagram] C1a2B3c4D5e: General metadata extraction failed (some metadata might be missing).
+ERROR: [Instagram] C1a2B3c4D5e: Requested content is not available, rate-limit reached or login required. Use --cookies, --cookies-from-browser, --username and --password, --netrc-cmd, or --netrc (instagram) to provide account credentials

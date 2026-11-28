@@ -1,0 +1,82 @@
+# Overrides on top of detekt's default config (buildUponDefaultConfig = true).
+# Each relaxation states why; everything else stays at detekt's defaults.
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase by convention.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+  MatchingDeclarationName:
+    # One public type per file, except sealed hierarchies.
+    active: true
+
+complexity:
+  LongParameterList:
+    # Composables take state + many event lambdas by design (stateless UI).
+    functionThreshold: 8
+    constructorThreshold: 10
+    # @Inject constructors are wired by Hilt, not called by people; their size reflects the graph.
+    ignoreAnnotated: ['Composable', 'Inject']
+    ignoreDefaultParameters: true
+  LongMethod:
+    ignoreAnnotated: ['Composable', 'Preview']
+    excludes: ['**/test/**', '**/androidTest/**']
+  CyclomaticComplexMethod:
+    # Exhaustive `when` over an enum/sealed type (one-line branches) is a lookup table, not logic.
+    ignoreSimpleWhenEntries: true
+    # Brute-force test oracles are deliberately naive; production code keeps the limit.
+    excludes: ['**/test/**', '**/androidTest/**']
+  ComplexCondition:
+    excludes: ['**/test/**', '**/androidTest/**']
+  TooManyFunctions:
+    thresholdInFiles: 20
+    thresholdInClasses: 20
+    # DAO and repository interfaces carry one cohesive table's operations; splitting further is artificial.
+    thresholdInInterfaces: 20
+    thresholdInObjects: 20
+    ignorePrivate: true
+
+style:
+  LoopWithTooManyJumpStatements:
+    excludes: ['**/test/**', '**/androidTest/**']
+  MagicNumber:
+    # Design tokens, previews and tests are literal by nature.
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    # Enum entries are named constants already (e.g. QualityPreset.P1080(1080)).
+    ignoreEnums: true
+    ignoreAnnotated: ['Composable', 'Preview']
+    excludes: ['**/test/**', '**/androidTest/**', '**/*Test.kt', '**/theme/**', '**/tokens/**']
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']
+  ReturnCount:
+    max: 4
+    excludeGuardClauses: true
+  ForbiddenComment:
+    # No TODOs left behind.
+    comments:
+      - reason: 'Implement it or track it.'
+        value: 'TODO:'
+      - reason: 'Implement it or track it.'
+        value: 'FIXME:'
+  WildcardImport:
+    active: true
+
+exceptions:
+  TooGenericExceptionCaught:
+    # Boundaries catch Throwable and map to AppError by design; the mapping
+    # helper rethrows CancellationException. Non-boundary code is reviewed for this.
+    active: false
+  SwallowedException:
+    active: true
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  InjectDispatcher:
+    active: true
+  RedundantSuspendModifier:
+    active: true
+  SuspendFunWithFlowReturnType:
+    active: true

@@ -1,0 +1,1 @@
+ERROR: [vimeo] 123456789: Unable to extract info JSON; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= 

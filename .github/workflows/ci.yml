@@ -1,0 +1,148 @@
+# Pull-request checks. Every job here is a REQUIRED status check on `main` (see the "Protect main"
+# ruleset described in README.md), so nothing merges unless all of them pass.
+#
+# Security (GitHub "Security hardening for GitHub Actions"):
+#  * `pull_request` (not `pull_request_target`): code from forks runs without secrets and with a
+#    read-only token.
+#  * Token is read-only for the whole workflow.
+#  * Third-party actions are pinned to full commit SHAs (tag shown in the comment).
+#  * Untrusted input (the PR title) is passed through env, never interpolated into scripts.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: PR title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Conventional Commits title
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          re='^(feat|fix|perf|refactor|docs|test|build|ci|chore|revert|style|release)(\([a-z0-9._/-]+\))?!?: .{3,}$'
+          if [[ "$TITLE" =~ $re ]]; then
+            echo "Title OK: $TITLE"
+          else
+            echo "::error title=PR title::'$TITLE' must follow Conventional Commits, e.g. 'feat(get): add batch paste' or 'fix: crash on empty link'."
+            exit 1
+          fi
+
+  version-guard:
+    name: Version guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # all history + release tags
+          persist-credentials: false
+      - name: Versioning policy self-test
+        run: python3 tools/versioning/version.py selftest
+      - name: Validate version.properties against released tags
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/changed.txt"
+            python3 tools/versioning/version.py validate --changed-files "$RUNNER_TEMP/changed.txt"
+          else
+            python3 tools/versioning/version.py validate
+          fi
+
+  checks:
+    name: Static analysis and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2 (last MIT-licensed major; v6+ bundles a proprietary caching component)
+      - name: detekt, ktlint, Android lint, module rules, JVM tests, coverage gate
+        run: bash tools/ci/gradlew-retry.sh check --stacktrace
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: check-reports
+          path: |
+            **/build/reports/
+            !**/build/reports/configuration-cache/
+          retention-days: 7
+
+  build:
+    name: Build (debug APK)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2 (last MIT-licensed major; v6+ bundles a proprietary caching component)
+      - name: Assemble + APK hygiene (allowed permissions only, no planning files)
+        run: bash tools/ci/gradlew-retry.sh :app:assembleDebug :app:verifyApkHygieneDebug -Pabi=arm64-v8a --stacktrace
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Loadify-debug-pr${{ github.event.pull_request.number || 'manual' }}
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 7
+
+  integration-tests:
+    name: Integration tests (emulator)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2 (last MIT-licensed major; v6+ bundles a proprietary caching component)
+      - name: Enable KVM (hardware-accelerated emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build app + test APKs (x86_64)
+        run: |
+          bash tools/ci/gradlew-retry.sh :app:assembleDebug :app:assembleDebugAndroidTest \
+            :core:storage:assembleDebugAndroidTest -Pabi=x86_64 --stacktrace
+      - name: Run instrumented tests on an emulator (live-network tests excluded)
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: ./gradlew :core:storage:connectedDebugAndroidTest :core:engine:connectedDebugAndroidTest :app:connectedDebugAndroidTest -Pabi=x86_64 --stacktrace
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-test-report
+          path: "**/build/reports/androidTests/"
+          retention-days: 7

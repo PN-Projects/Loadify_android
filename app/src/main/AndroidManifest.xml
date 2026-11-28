@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      Least privilege: the legacy WRITE_EXTERNAL_STORAGE (Android 8-9 only) makes the manifest
+      merger imply READ_EXTERNAL_STORAGE. Loadify never reads other apps' files, so remove it.
+      CI's APK hygiene check fails the build if any permission outside the allowed list appears.
+    -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        tools:node="remove" />
+
+    <!--
+      Privacy contract: nothing is backed up or transferred off-device.
+      allowBackup=false covers API < 31; dataExtractionRules excludes everything on API 31+.
+    -->
+    <application
+        android:name=".LoadifyApplication"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Loadify"
+        tools:targetApi="31">
+
+        <!--
+          The only exported component. singleTask so share/view intents reuse
+          the running instance via onNewIntent.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Loadify.Starting"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Share sheet: any shared text; links are extracted and validated in-app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!--
+              "Open with": http(s) only, and deliberately not BROWSABLE, so Loadify never offers
+              itself as a browser for every web link.
+            -->
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Opens and shares saved files from Android 8-9 (file paths) without exposing raw paths.
+          Not exported; access is granted per intent. Paths are only Loadify's own folders.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

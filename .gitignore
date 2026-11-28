@@ -1,0 +1,44 @@
+# --- Planning and design material: NEVER committed (production repository rule) ---
+# Specs, product notes, design references and assistant tooling stay on the author's machine.
+/docs/
+/ui-reference/
+/assets/
+/PRD.md
+/CLAUDE.md
+.claude/
+*.md
+!/README.md
+/tools/svg2vector.py
+
+# Gradle / Android build outputs
+.gradle/
+.kotlin/
+build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+dist/
+
+# Local machine config (contains absolute SDK path)
+local.properties
+
+# Signing material must never be committed; supply via env vars / CI secret store
+*.jks
+*.keystore
+*.p12
+*.dpapi
+keystore.properties
+.env
+.env.*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local live-test reports
+liveSmoke-report*

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "_note": "Retry profiles. Extra yt-dlp arguments tried in order when the default probe fails with a recoverable error; at most 3 per link. Values follow yt-dlp extractor-args as documented upstream at build time and must be re-verified when the engine is upgraded: sites change, and an engine update is the primary cure. TLS is never weakened (no --no-check-certificates). No cookie options, ever.",
+  "profiles": {
+    "youtube.com": [
+      { "name": "youtube-tv", "args": ["--extractor-args", "youtube:player_client=tv,web_safari"] },
+      { "name": "youtube-mobile", "args": ["--extractor-args", "youtube:player_client=mweb,android_vr"] },
+      { "name": "youtube-embedded-slow", "args": ["--extractor-args", "youtube:player_client=web_embedded", "--sleep-requests", "1"] }
+    ],
+    "instagram.com": [
+      { "name": "instagram-mobile-ua", "args": ["--user-agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"] }
+    ],
+    "tiktok.com": [
+      { "name": "tiktok-web", "args": ["--extractor-args", "tiktok:api_hostname=api16-normal-c-useast1a.tiktokv.com"] }
+    ],
+    "*": [
+      { "name": "ipv4", "args": ["--force-ipv4"] }
+    ]
+  }
+}
