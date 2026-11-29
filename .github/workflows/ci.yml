@@ -1,5 +1,5 @@
 # Pull-request checks. Every job here is a REQUIRED status check on `main` (see the "Protect main"
-# ruleset described in README.md), so nothing merges unless all of them pass.
+# ruleset described in DEVELOPMENT.md), so nothing merges unless all of them pass.
 #
 # Security (GitHub "Security hardening for GitHub Actions"):
 #  * `pull_request` (not `pull_request_target`): code from forks runs without secrets and with a

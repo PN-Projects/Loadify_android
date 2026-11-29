@@ -1,6 +1,6 @@
 # Manual MAJOR release (e.g. 1.37.4 -> 2.0.0).
 #
-# Process (see README "Versioning and releases"):
+# Process (see DEVELOPMENT.md "Versioning and releases"):
 #   1. A maintainer opens a PR titled "release: major X.0.0" that changes ONLY version.properties
 #      to major=X (X = latest released major + 1). The Version guard rejects anything else.
 #   2. After it is merged (automatic releases pause while a major bump is pending), a maintainer
