@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generated from assets/launcher/ic_launcher_foreground.svg by tools/svg2vector.py. Do not edit. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M45,31h18a14,14 0 0,1 14,14v18a14,14 0 0,1 -14,14h-18a14,14 0 0,1 -14,-14v-18a14,14 0 0,1 14,-14Z"
-        android:fillColor="#FFE23FC4" />
-    <path android:pathData="M54 40v17m0 0-8-8m8 8 8-8M44 68h20"
-        android:strokeColor="#FF0B0A0E"
-        android:strokeWidth="4"
+    <path android:pathData="M54 34v26m0 0-12-12m12 12 12-12M40 74h28"
+        android:strokeColor="#FF0D0D0C"
+        android:strokeWidth="7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>
