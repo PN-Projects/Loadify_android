@@ -1,47 +1,69 @@
 package io.loadify.core.ui.theme
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.loadify.core.ui.R
 
-/** Bundled fonts: no network font fetch, ever. */
+private const val DISPLAY_OPTICAL_SIZE = 48f
+
+/** Bundled variable fonts: no network font fetch, ever. */
+@OptIn(ExperimentalTextApi::class)
 object LoadifyFonts {
-    val Serif = FontFamily(Font(R.font.instrument_serif_regular, FontWeight.Normal))
+    /** Headlines and big numbers. */
+    val Display = FontFamily(
+        Font(
+            R.font.bricolage_grotesque,
+            FontWeight.ExtraBold,
+            variationSettings = FontVariation.Settings(
+                FontVariation.weight(FontWeight.ExtraBold.weight),
+                FontVariation.Setting("opsz", DISPLAY_OPTICAL_SIZE),
+            ),
+        ),
+    )
+
+    /** Everything else. Plain zeros and open shapes, chosen for easy reading at any age. */
     val Sans = FontFamily(
-        Font(R.font.dm_sans_regular, FontWeight.Normal),
-        Font(R.font.dm_sans_medium, FontWeight.Medium),
+        listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold).map { weight ->
+            Font(
+                R.font.figtree,
+                weight,
+                variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+            )
+        },
     )
 }
 
 /**
- * Type scale. Sizes are in `sp` so the whole UI follows the user's font scale
- * (up to 200 %); containers never fix text heights.
+ * Type scale. Nothing is smaller than 14 sp. Sizes are in `sp` so the whole UI follows the user's
+ * font scale (up to 200 %); containers never fix text heights.
  */
 @Immutable
 data class LoadifyTypography(
-    val display: TextStyle = serif(46, 47, letterSpacing = -0.5),
-    val headline: TextStyle = serif(34, 36),
-    val title: TextStyle = serif(26, 29),
-    val analyzing: TextStyle = serif(44, 46),
-    val wordmark: TextStyle = serif(28, 30),
-    val body: TextStyle = sans(15, 21, FontWeight.Normal),
-    val bodyStrong: TextStyle = sans(15, 21, FontWeight.Medium),
-    val button: TextStyle = sans(16, 20, FontWeight.Medium),
-    val ghost: TextStyle = sans(14, 18, FontWeight.Medium),
-    val caption: TextStyle = sans(13, 18, FontWeight.Normal),
-    val label: TextStyle = sans(12, 16, FontWeight.Medium).copy(letterSpacing = 0.08.em),
-    val tab: TextStyle = sans(11, 14, FontWeight.Medium),
-    val badge: TextStyle = sans(10, 14, FontWeight.Medium).copy(letterSpacing = 0.06.em),
+    val display: TextStyle = display(44, 42, letterSpacing = -1.5),
+    val headline: TextStyle = display(34, 36, letterSpacing = -1.0),
+    val title: TextStyle = display(28, 30, letterSpacing = -0.5),
+    val analyzing: TextStyle = display(44, 42, letterSpacing = -1.5),
+    val wordmark: TextStyle = display(28, 30, letterSpacing = -0.5),
+    val number: TextStyle = display(96, 88, letterSpacing = -3.0),
+    val body: TextStyle = sans(17, 23, FontWeight.Normal),
+    val bodyStrong: TextStyle = sans(17, 23, FontWeight.Bold),
+    val button: TextStyle = sans(20, 24, FontWeight.Bold),
+    val ghost: TextStyle = sans(16, 20, FontWeight.Bold),
+    val caption: TextStyle = sans(15, 20, FontWeight.Normal),
+    val label: TextStyle = sans(16, 20, FontWeight.Bold),
+    val tab: TextStyle = sans(14, 16, FontWeight.SemiBold),
+    val badge: TextStyle = sans(14, 16, FontWeight.Bold),
 ) {
     private companion object {
-        fun serif(size: Int, line: Int, letterSpacing: Double = 0.0) = TextStyle(
-            fontFamily = LoadifyFonts.Serif,
-            fontWeight = FontWeight.Normal,
+        fun display(size: Int, line: Int, letterSpacing: Double = 0.0) = TextStyle(
+            fontFamily = LoadifyFonts.Display,
+            fontWeight = FontWeight.ExtraBold,
             fontSize = size.sp,
             lineHeight = line.sp,
             letterSpacing = letterSpacing.sp,

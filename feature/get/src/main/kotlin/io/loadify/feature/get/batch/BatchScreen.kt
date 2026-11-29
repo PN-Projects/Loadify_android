@@ -73,12 +73,12 @@ internal fun BatchScreen(
             item(key = "header") {
                 Column {
                     Text(
-                        "${state.rows.size} links",
+                        "You pasted ${state.rows.size} links",
                         style = LoadifyTheme.type.title,
                         color = LoadifyColors.OnSurface,
                         modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                     )
-                    SectionLabel("Quality for all")
+                    SectionLabel("Quality for all of them")
                     FlowRow(
                         Modifier.selectableGroup(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -120,10 +120,10 @@ internal fun BatchScreen(
             }
         }
         val label = when {
-            state.running -> "Reading links…"
-            state.finished && state.queued > 0 -> "Open Active · ${state.queued} queued"
+            state.running -> "Checking links…"
+            state.finished && state.queued > 0 -> "See downloads · ${state.queued} started"
             state.finished -> "Try again"
-            else -> "Queue all"
+            else -> "Download all"
         }
         PrimaryButton(
             text = label,
@@ -137,12 +137,12 @@ internal fun BatchScreen(
 
 private fun statusText(row: BatchRow): String = when (row.status) {
     LinkStatus.WAITING -> "Waiting"
-    LinkStatus.READING -> "Reading…"
-    LinkStatus.QUEUED -> listOfNotNull("Queued", row.detail).joinToString(" · ")
-    LinkStatus.FAILED -> row.detail ?: "Couldn't read this link"
+    LinkStatus.READING -> "Checking…"
+    LinkStatus.QUEUED -> listOfNotNull("Started", row.detail).joinToString(" · ")
+    LinkStatus.FAILED -> row.detail ?: "Can't save this one"
 }
 
-@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0B0A0E)
+@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0D0D0C)
 @Composable
 private fun BatchPreview() {
     LoadifyTheme {

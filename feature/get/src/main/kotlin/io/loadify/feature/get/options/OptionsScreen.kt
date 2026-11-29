@@ -43,6 +43,7 @@ import io.loadify.core.ui.components.LoadifyToggleRow
 import io.loadify.core.ui.components.PrimaryButton
 import io.loadify.core.ui.components.QualityRow
 import io.loadify.core.ui.components.SaveLocationSheet
+import io.loadify.core.ui.components.SectionLabel
 import io.loadify.core.ui.components.Thumbnail
 import io.loadify.core.ui.components.TopBar
 import io.loadify.core.ui.icons.LoadifyIcon
@@ -257,7 +258,7 @@ private fun AlreadySavedNote(saved: AlreadySaved, onOpen: () -> Unit) {
             LoadifyIcon.Check,
             contentDescription = null,
             size = LoadifyDimens.IconSmall,
-            tint = LoadifyColors.PurpleText,
+            tint = LoadifyColors.Muted,
         )
         Text(saved.text, style = LoadifyTheme.type.caption, color = LoadifyColors.Muted, modifier = Modifier.weight(1f))
         GhostButton("Open", onClick = onOpen, accent = true, contentDescription = "Open the saved file")
@@ -266,11 +267,15 @@ private fun AlreadySavedNote(saved: AlreadySaved, onOpen: () -> Unit) {
 
 @Composable
 private fun Chips(state: OptionsUiState, actions: OptionsActions) {
-    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        Modifier.padding(top = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             state.tabs.forEach { tab ->
                 LoadifyChip(
-                    text = if (tab == MediaTab.VIDEO) "Video" else "Audio",
+                    text = if (tab == MediaTab.VIDEO) "Video" else "Sound only",
                     selected = state.tab == tab,
                     onClick = { actions.onTab(tab) },
                     icon = if (tab == MediaTab.VIDEO) LoadifyIcon.Video else LoadifyIcon.Music,
@@ -314,7 +319,8 @@ private fun SubtitlePanel(state: OptionsUiState, actions: OptionsActions) {
 
 @Composable
 private fun QualityList(state: OptionsUiState, actions: OptionsActions) {
-    Column(Modifier.padding(top = 6.dp).selectableGroup()) {
+    SectionLabel("Pick a quality", Modifier.padding(top = 0.dp))
+    Column(Modifier.selectableGroup()) {
         state.rows.forEach { row -> Quality(row, state.selectedKey, actions.onSelect) }
         if (state.moreRows.isNotEmpty()) {
             GhostButton(
@@ -335,15 +341,19 @@ private fun QualityList(state: OptionsUiState, actions: OptionsActions) {
     }
 }
 
+private val FRIENDLY_NAMES = mapOf("4K" to "Sharpest (4K)", "FHD" to "Full HD", "HD" to "HD", "SD" to "Small")
+
 @Composable
 private fun Quality(row: OptionRow, selectedKey: String?, onSelect: (String) -> Unit) {
+    // Everyday names lead; the technical label moves to the detail line.
+    val name = FRIENDLY_NAMES[row.badge]
     QualityRow(
-        label = row.label,
-        container = row.container,
+        label = name ?: row.label,
+        container = if (name != null) "${row.label} · ${row.container}" else row.container,
         size = row.size,
         selected = row.key == selectedKey,
         onClick = { onSelect(row.key) },
-        badge = row.badge,
+        badge = row.badge.takeIf { name == null },
         detail = row.detail,
     )
 }
@@ -352,22 +362,21 @@ private fun Quality(row: OptionRow, selectedKey: String?, onSelect: (String) -> 
 private fun SaveToRow(label: String, onChange: () -> Unit) {
     Column {
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            LoadifyIconView(LoadifyIcon.Folder, contentDescription = null, tint = LoadifyColors.PurpleText)
+            LoadifyIconView(LoadifyIcon.Folder, contentDescription = null, tint = LoadifyColors.Muted)
             Column(Modifier.weight(1f)) {
-                Text("Save to", style = LoadifyTheme.type.caption, color = LoadifyColors.Muted)
-                Text(label, style = LoadifyTheme.type.body, color = LoadifyColors.OnSurface)
+                Text("Saves to", style = LoadifyTheme.type.caption, color = LoadifyColors.Muted)
+                Text(label, style = LoadifyTheme.type.bodyStrong, color = LoadifyColors.OnSurface)
             }
-            GhostButton("Change", onClick = onChange, accent = true, contentDescription = "Change save location")
+            GhostButton("Change", onClick = onChange, contentDescription = "Change save location")
         }
-        Hairline()
     }
 }
 
-@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0B0A0E)
+@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0D0D0C)
 @Composable
 private fun OptionsPreview() {
     LoadifyTheme {

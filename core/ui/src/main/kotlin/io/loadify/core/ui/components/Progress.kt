@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.loadify.core.ui.icons.LoadifyIcon
 import io.loadify.core.ui.icons.LoadifyIconView
@@ -42,12 +43,17 @@ private const val LOADER_MS = 1_000
 private const val FULL_TURN = 360f
 
 /**
- * 3 dp progress bar: Outline track, Magenta fill (pass [color] = Purple while
+ * Rounded progress bar: SurfaceHigh track, Accent fill (pass [color] = OnSurface while
  * merging/converting). `null` [progress] animates an indeterminate segment. Width animates over
  * 300 ms; accessibility announces in 10 % steps, not every tick.
  */
 @Composable
-fun HairlineProgress(progress: Float?, modifier: Modifier = Modifier, color: Color = LoadifyColors.Magenta) {
+fun HairlineProgress(
+    progress: Float?,
+    modifier: Modifier = Modifier,
+    color: Color = LoadifyColors.Accent,
+    height: Dp = LoadifyDimens.ProgressHeight,
+) {
     val target = progress?.coerceIn(0f, 1f)
     val animated by animateFloatAsState(target ?: 0f, tween(durationMillis = 300), label = "progress")
     val sweep = rememberInfiniteTransition(label = "indeterminate")
@@ -60,7 +66,7 @@ fun HairlineProgress(progress: Float?, modifier: Modifier = Modifier, color: Col
     Canvas(
         modifier
             .fillMaxWidth()
-            .height(LoadifyDimens.ProgressHeight)
+            .height(height)
             .semantics {
                 progressBarRangeInfo = if (target == null) {
                     ProgressBarRangeInfo.Indeterminate
@@ -71,7 +77,7 @@ fun HairlineProgress(progress: Float?, modifier: Modifier = Modifier, color: Col
             },
     ) {
         val radius = CornerRadius(size.height / 2)
-        drawRoundRect(LoadifyColors.Outline, cornerRadius = radius)
+        drawRoundRect(LoadifyColors.SurfaceHigh, cornerRadius = radius)
         if (target == null) {
             val start = (offset * size.width).coerceAtLeast(0f)
             val end = ((offset + INDETERMINATE_SEGMENT) * size.width).coerceAtMost(size.width)
@@ -88,8 +94,8 @@ enum class StepState { DONE, ACTIVE, PENDING }
 data class Step(val label: String, val state: StepState)
 
 /**
- * Analyzing steps: ✓ done (Magenta), rotating loader for the active step
- * (static when animations are reduced), ○ pending in OutlineStrong with Muted text.
+ * Analyzing steps: ✓ done, rotating loader and bold text for the active step (static when
+ * animations are reduced), ○ pending in OutlineStrong with Muted text.
  */
 @Composable
 fun StepList(steps: List<Step>, modifier: Modifier = Modifier, animate: Boolean = true) {
@@ -103,21 +109,21 @@ fun StepList(steps: List<Step>, modifier: Modifier = Modifier, animate: Boolean 
     Column(modifier) {
         steps.forEach { step ->
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                Modifier.fillMaxWidth().padding(vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 when (step.state) {
                     StepState.DONE -> LoadifyIconView(
                         LoadifyIcon.Check,
                         contentDescription = null,
-                        tint = LoadifyColors.Magenta,
+                        tint = LoadifyColors.OnSurface,
                     )
 
                     StepState.ACTIVE -> LoadifyIconView(
                         LoadifyIcon.Loader,
                         contentDescription = null,
-                        tint = LoadifyColors.Magenta,
+                        tint = LoadifyColors.OnSurface,
                         modifier = if (animate) Modifier.rotate(angle) else Modifier,
                     )
 
@@ -129,7 +135,13 @@ fun StepList(steps: List<Step>, modifier: Modifier = Modifier, animate: Boolean 
                 }
                 Text(
                     step.label,
-                    style = LoadifyTheme.type.body,
+                    style = if (step.state ==
+                        StepState.ACTIVE
+                    ) {
+                        LoadifyTheme.type.bodyStrong
+                    } else {
+                        LoadifyTheme.type.body
+                    },
                     color = if (step.state == StepState.PENDING) LoadifyColors.Muted else LoadifyColors.OnSurface,
                 )
             }

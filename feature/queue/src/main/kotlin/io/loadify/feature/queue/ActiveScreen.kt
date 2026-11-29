@@ -138,9 +138,9 @@ internal fun ActiveScreen(state: ActiveUiState, actions: ActiveActions, modifier
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header") {
-            ScreenHeader("Active") {
+            ScreenHeader("Downloads") {
                 val caption = when {
-                    state.runningCount > 0 -> "${state.runningCount} running"
+                    state.runningCount > 0 -> "${state.runningCount} downloading"
                     state.waiting.isNotEmpty() -> "${state.waiting.sumOf { it.ids.size }} waiting"
                     else -> null
                 }
@@ -154,14 +154,19 @@ internal fun ActiveScreen(state: ActiveUiState, actions: ActiveActions, modifier
                     "Nothing downloading.",
                     body = "Paste a link to begin.",
                     action = {
-                        GhostButton("Go to Get", onClick = actions.onGoToGet, icon = LoadifyIcon.Link, accent = true)
+                        GhostButton(
+                            "Start a new download",
+                            onClick = actions.onGoToGet,
+                            icon = LoadifyIcon.Link,
+                            accent = true,
+                        )
                     },
                 )
             }
         }
         items(state.cards, key = { "c${it.id}" }) { card -> Card(card, actions) }
         if (state.waiting.isNotEmpty()) {
-            item(key = "waiting-label") { SectionLabel("Waiting", Modifier.padding(bottom = 0.dp)) }
+            item(key = "waiting-label") { SectionLabel("Waiting their turn", Modifier.padding(bottom = 0.dp)) }
             itemsIndexed(state.waiting, key = { _, row -> "w${row.key}" }) { index, row ->
                 WaitingItem(
                     row = row,
@@ -197,7 +202,6 @@ private fun Card(card: JobCard, actions: ActiveActions) {
         speedLine = card.speedLine,
         etaLine = card.etaLine,
         statusIsError = card.kind == CardKind.FAILED || card.kind == CardKind.FOLDER_LOST,
-        thumbnail = { ListThumbnail(card.thumbnailUrl, if (card.isAudio) LoadifyIcon.Music else LoadifyIcon.Video) },
     ) {
         when (card.kind) {
             CardKind.STARTING, CardKind.RUNNING, CardKind.PROCESSING -> {
@@ -233,7 +237,7 @@ private fun Card(card: JobCard, actions: ActiveActions) {
     }
 }
 
-@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0B0A0E)
+@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0D0D0C)
 @Composable
 private fun ActivePreview() {
     LoadifyTheme {
@@ -243,8 +247,8 @@ private fun ActivePreview() {
                 runningCount = 2,
                 cards = persistentListOf(
                     previewCard(1, CardKind.RUNNING, "How a lens bends light", 0.62f).copy(
-                        speedLine = "62% · 8.4 MB/s",
-                        etaLine = "0:11 left",
+                        speedLine = "8.4 MB/s",
+                        etaLine = "About 11 seconds left",
                     ),
                     previewCard(2, CardKind.PROCESSING, "Slow morning, field recordings", 0.92f).copy(
                         statusLine = "Merging audio and video",

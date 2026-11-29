@@ -129,7 +129,7 @@ internal fun PlaylistScreen(
                     }
                 }
                 PrimaryButton(
-                    text = "Continue · ${state.selection.count} selected",
+                    text = "Continue with ${state.selection.count}",
                     onClick = actions.onContinue,
                     enabled = state.selection.count > 0,
                     trailingIcon = LoadifyIcon.ArrowRight,
@@ -157,21 +157,21 @@ private fun Header(state: PlaylistUiState, range: TextFieldState, actions: Playl
         )
         LoadifyField(
             state = range,
-            label = "Items to download",
+            label = "Pick by number",
             placeholder = "e.g. 1-5, 8, 10-12",
             leadingIcon = LoadifyIcon.List,
             error = state.rangeError,
             keyboardType = KeyboardType.Text,
         )
         Row(Modifier.padding(top = 8.dp)) {
-            GhostButton("Select all", onClick = actions.onSelectAll)
-            GhostButton("None", onClick = actions.onSelectNone)
-            GhostButton("Fit to free space", onClick = actions.onFit, icon = LoadifyIcon.HardDrive, accent = true)
+            GhostButton("Tick all", onClick = actions.onSelectAll)
+            GhostButton("Untick all", onClick = actions.onSelectNone)
+            GhostButton("What fits", onClick = actions.onFit, icon = LoadifyIcon.HardDrive)
         }
     }
 }
 
-@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0B0A0E)
+@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0D0D0C)
 @Composable
 private fun PlaylistPreview() {
     LoadifyTheme {

@@ -2,7 +2,9 @@ package io.loadify.feature.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -11,7 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
@@ -21,11 +27,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.SingletonImageLoader
+import io.loadify.core.ui.components.GhostButton
 import io.loadify.core.ui.components.LoadifyBottomSheet
 import io.loadify.core.ui.components.LoadifyField
 import io.loadify.core.ui.components.LoadifyToggleRow
 import io.loadify.core.ui.components.PrimaryButton
 import io.loadify.core.ui.components.RadioRow
+import io.loadify.core.ui.components.RowGroup
 import io.loadify.core.ui.components.SaveLocationSheet
 import io.loadify.core.ui.components.ScreenHeader
 import io.loadify.core.ui.components.SectionLabel
@@ -109,10 +117,14 @@ internal data class SettingsActions(
     val onAbout: () -> Unit = {},
 )
 
-/** Settings: storage, defaults, network, engine and app rows. */
+/**
+ * Settings: the handful most people need sit in three cards; everything else opens under
+ * "More settings" so the first screen stays short.
+ */
 @Composable
 internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, modifier: Modifier = Modifier) {
     val s = state.settings
+    var more by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier
             .fillMaxSize()
@@ -122,104 +134,138 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
     ) {
         ScreenHeader("Settings")
 
-        SectionLabel("Storage")
-        SettingRow(LoadifyIcon.Folder, "Save location", state.saveTo, actions.onSaveLocation)
-        LoadifyToggleRow(
-            LoadifyIcon.Help,
-            "Ask every time",
-            s.askEveryTime,
-            { actions.onToggle(Toggle.ASK_EVERY_TIME, it) },
-            subtitle = "Pick a folder for each download",
-        )
-        SettingRow(LoadifyIcon.FileText, "File name", s.filenameTemplate.label, {
-            actions.onPicker(PickerKind.FILE_NAME)
-        })
+        SectionLabel("Where files go")
+        RowGroup {
+            SettingRow(LoadifyIcon.Folder, "Save location", state.saveTo, actions.onSaveLocation)
+            LoadifyToggleRow(
+                LoadifyIcon.Help,
+                "Ask every time",
+                s.askEveryTime,
+                { actions.onToggle(Toggle.ASK_EVERY_TIME, it) },
+                subtitle = "Pick a folder for each download",
+            )
+        }
 
-        SectionLabel("Defaults")
-        SettingRow(LoadifyIcon.Film, "Quality", s.defaultQuality.label, { actions.onPicker(PickerKind.QUALITY) })
-        SettingRow(
-            LoadifyIcon.Layers,
-            "Format",
-            "${s.defaultVideoContainer.label} / ${s.defaultAudioFormat.label}",
-            { actions.onPicker(PickerKind.FORMAT) },
-        )
-        LoadifyToggleRow(
-            LoadifyIcon.Image,
-            "Embed thumbnail and tags",
-            s.embedMetadata,
-            { actions.onToggle(Toggle.EMBED_METADATA, it) },
-            subtitle = "Cover art inside the file",
-        )
-        SettingRow(
-            LoadifyIcon.Captions,
-            "Subtitle languages",
-            s.subtitleLangs.ifBlank { "Phone language" },
-            { actions.onEditText(TextKind.SUBTITLE_LANGS) },
-        )
+        SectionLabel("Downloading")
+        RowGroup {
+            SettingRow(LoadifyIcon.Film, "Quality", s.defaultQuality.label, { actions.onPicker(PickerKind.QUALITY) })
+            LoadifyToggleRow(
+                LoadifyIcon.Wifi,
+                "Wi-Fi only",
+                s.wifiOnly,
+                { actions.onToggle(Toggle.WIFI_ONLY, it) },
+                subtitle = "Don't use mobile data",
+            )
+            SettingRow(LoadifyIcon.List, "At the same time", "${s.maxParallel}", {
+                actions.onPicker(PickerKind.PARALLEL)
+            }, subtitle = "How many downloads run together")
+        }
 
-        SectionLabel("Network")
-        LoadifyToggleRow(
-            LoadifyIcon.Wifi,
-            "Wi-Fi only",
-            s.wifiOnly,
-            { actions.onToggle(Toggle.WIFI_ONLY, it) },
-            subtitle = "Pause on mobile data",
-        )
-        SettingRow(LoadifyIcon.List, "Parallel downloads", "${s.maxParallel}", {
-            actions.onPicker(PickerKind.PARALLEL)
-        })
-        SettingRow(LoadifyIcon.Sliders, "Speed limit", SettingsPickers.speedLabel(s.speedLimitKbps), {
-            actions.onPicker(PickerKind.SPEED)
-        })
-        LoadifyToggleRow(
-            LoadifyIcon.Zap,
-            "Turbo",
-            s.turboAria2c,
-            { actions.onToggle(Toggle.TURBO, it) },
-            subtitle = "Several connections per file (aria2c)",
-        )
-        LoadifyToggleRow(
-            LoadifyIcon.Retry,
-            "Auto-resume",
-            s.autoResume,
-            { actions.onToggle(Toggle.AUTO_RESUME, it) },
-            subtitle = "Continue after a restart or reconnect",
-        )
+        SectionLabel("The app")
+        RowGroup {
+            SettingRow(
+                LoadifyIcon.Monitor,
+                "Site support",
+                if (state.engineBusy) "Checking…" else "Check",
+                actions.onCheckEngine,
+                subtitle = state.engineVersion?.let { "yt-dlp $it" },
+            )
+            SettingRow(LoadifyIcon.Info, "About", "", actions.onAbout, subtitle = "Version, privacy, licences")
+        }
 
-        SectionLabel("Engine")
-        SettingRow(
-            LoadifyIcon.Monitor,
-            "yt-dlp",
-            if (state.engineBusy) "Checking…" else "Check for update",
-            actions.onCheckEngine,
-            subtitle = state.engineVersion?.let { "Version $it" },
+        GhostButton(
+            if (more) "Hide more settings" else "More settings",
+            onClick = { more = !more },
+            icon = LoadifyIcon.Sliders,
+            modifier = Modifier.padding(top = 20.dp).align(Alignment.CenterHorizontally),
         )
-        SettingRow(LoadifyIcon.Globe, "Update channel", s.engineChannel.label, { actions.onPicker(PickerKind.CHANNEL) })
-        LoadifyToggleRow(
-            LoadifyIcon.Download,
-            "Check automatically",
-            s.engineAutoCheck,
-            { actions.onToggle(Toggle.ENGINE_AUTO_CHECK, it) },
-            subtitle = "Once a day, on Wi-Fi, when nothing is downloading",
-        )
-        SettingRow(
-            LoadifyIcon.Sliders,
-            "Advanced",
-            s.extractorArgs.ifBlank { "None" },
-            { actions.onEditText(TextKind.EXTRACTOR_ARGS) },
-            subtitle = "Extractor arguments for every link",
-        )
+        AnimatedVisibility(more) { MoreSettings(state, actions) }
+    }
+}
 
-        SectionLabel("App")
-        SettingRow(
-            LoadifyIcon.FileText,
-            "Export logs",
-            "",
-            actions.onExportLogs,
-            subtitle = "Saved only where you choose",
-        )
-        SettingRow(LoadifyIcon.Trash, "Clear cache", "", actions.onClearCache, subtitle = "Thumbnails only")
-        SettingRow(LoadifyIcon.Info, "About", "", actions.onAbout, subtitle = "Version, licenses, legal notice")
+@Composable
+private fun MoreSettings(state: SettingsUiState, actions: SettingsActions) {
+    val s = state.settings
+    Column {
+        SectionLabel("Files")
+        RowGroup {
+            SettingRow(LoadifyIcon.FileText, "File name", s.filenameTemplate.label, {
+                actions.onPicker(PickerKind.FILE_NAME)
+            })
+            SettingRow(
+                LoadifyIcon.Layers,
+                "Format",
+                "${s.defaultVideoContainer.label} / ${s.defaultAudioFormat.label}",
+                { actions.onPicker(PickerKind.FORMAT) },
+            )
+            LoadifyToggleRow(
+                LoadifyIcon.Image,
+                "Embed thumbnail and tags",
+                s.embedMetadata,
+                { actions.onToggle(Toggle.EMBED_METADATA, it) },
+                subtitle = "Cover art inside the file",
+            )
+            SettingRow(
+                LoadifyIcon.Captions,
+                "Subtitle languages",
+                s.subtitleLangs.ifBlank { "Phone language" },
+                { actions.onEditText(TextKind.SUBTITLE_LANGS) },
+            )
+        }
+
+        SectionLabel("Speed")
+        RowGroup {
+            SettingRow(LoadifyIcon.Sliders, "Speed limit", SettingsPickers.speedLabel(s.speedLimitKbps), {
+                actions.onPicker(PickerKind.SPEED)
+            })
+            LoadifyToggleRow(
+                LoadifyIcon.Zap,
+                "Turbo",
+                s.turboAria2c,
+                { actions.onToggle(Toggle.TURBO, it) },
+                subtitle = "Several connections per file (aria2c)",
+            )
+            LoadifyToggleRow(
+                LoadifyIcon.Retry,
+                "Auto-resume",
+                s.autoResume,
+                { actions.onToggle(Toggle.AUTO_RESUME, it) },
+                subtitle = "Continue after a restart or reconnect",
+            )
+        }
+
+        SectionLabel("Site support updates")
+        RowGroup {
+            SettingRow(LoadifyIcon.Globe, "Update channel", s.engineChannel.label, {
+                actions.onPicker(PickerKind.CHANNEL)
+            })
+            LoadifyToggleRow(
+                LoadifyIcon.Download,
+                "Check automatically",
+                s.engineAutoCheck,
+                { actions.onToggle(Toggle.ENGINE_AUTO_CHECK, it) },
+                subtitle = "Once a day, on Wi-Fi, when nothing is downloading",
+            )
+            SettingRow(
+                LoadifyIcon.Sliders,
+                "Extractor arguments",
+                s.extractorArgs.ifBlank { "None" },
+                { actions.onEditText(TextKind.EXTRACTOR_ARGS) },
+                subtitle = "For every link. Leave empty if unsure",
+            )
+        }
+
+        SectionLabel("Housekeeping")
+        RowGroup {
+            SettingRow(
+                LoadifyIcon.FileText,
+                "Export logs",
+                "",
+                actions.onExportLogs,
+                subtitle = "Saved only where you choose",
+            )
+            SettingRow(LoadifyIcon.Trash, "Clear cache", "", actions.onClearCache, subtitle = "Thumbnails only")
+        }
     }
 }
 
@@ -272,7 +318,7 @@ private fun TextSheet(edit: TextEdit, onSave: (TextKind, String) -> Unit, onDism
     }
 }
 
-@Preview(widthDp = 390, heightDp = 1400, showBackground = true, backgroundColor = 0xFF0B0A0E)
+@Preview(widthDp = 390, heightDp = 1400, showBackground = true, backgroundColor = 0xFF0D0D0C)
 @Composable
 private fun SettingsPreview() {
     LoadifyTheme {

@@ -3,6 +3,7 @@ package io.loadify.feature.queue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,7 @@ import io.loadify.core.ui.components.ListThumbnail
 import io.loadify.core.ui.components.LoadifyBottomSheet
 import io.loadify.core.ui.components.MediaRow
 import io.loadify.core.ui.components.PrimaryButton
+import io.loadify.core.ui.components.SecondaryButton
 import io.loadify.core.ui.icons.LoadifyIcon
 import io.loadify.core.ui.icons.LoadifyIconView
 import io.loadify.core.ui.theme.LoadifyColors
@@ -116,23 +118,24 @@ internal fun WaitingItem(row: WaitingRow, index: Int, count: Int, onRemove: () -
 internal fun CancelSheet(prompt: CancelPrompt, onConfirm: () -> Unit, onKeep: () -> Unit) {
     LoadifyBottomSheet(onDismiss = onKeep) {
         Text(
-            "Cancel this download?",
+            "Stop this download?",
             style = LoadifyTheme.type.title,
             color = LoadifyColors.OnSurface,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            "${prompt.percent}% of “${prompt.title}” is done. Cancelling deletes it; pausing keeps it.",
+            "“${prompt.title}” is ${prompt.percent}% done. Stopping throws away what's been downloaded. " +
+                "Pausing keeps it for later.",
             style = LoadifyTheme.type.body,
-            color = LoadifyColors.Muted,
+            color = LoadifyColors.OnSurface,
             modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
         )
         PrimaryButton("Keep downloading", onClick = onKeep)
-        GhostButton(
-            "Cancel download",
+        SecondaryButton(
+            "Stop and delete",
             onClick = onConfirm,
-            icon = LoadifyIcon.Trash,
-            modifier = Modifier.padding(top = 8.dp),
+            danger = true,
+            modifier = Modifier.padding(top = 10.dp),
         )
     }
 }
@@ -166,14 +169,14 @@ internal fun FailureSheet(
         actionLabel(failure.action)?.let {
             PrimaryButton(it, onClick = onAction, modifier = Modifier.padding(top = 20.dp))
         }
-        Row(Modifier.padding(top = 8.dp)) {
+        SecondaryButton("Remove it from the list", onClick = onDismissJob, modifier = Modifier.padding(top = 10.dp))
+        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GhostButton("Copy details", onClick = onCopy, icon = LoadifyIcon.Copy)
             if (failure.logTail != null) {
-                GhostButton(if (showLog) "Hide log" else "Show log", onClick = {
+                GhostButton(if (showLog) "Hide details" else "Technical details", onClick = {
                     showLog = !showLog
                 }, icon = LoadifyIcon.FileText)
             }
-            GhostButton("Dismiss", onClick = onDismissJob, icon = LoadifyIcon.X)
         }
         if (showLog && failure.logTail != null) {
             Text(

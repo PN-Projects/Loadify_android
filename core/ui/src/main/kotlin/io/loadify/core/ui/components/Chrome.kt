@@ -43,7 +43,7 @@ private const val MARK_VIEWPORT = 26f
 fun LoadifyMark(modifier: Modifier = Modifier) {
     Canvas(modifier.size(LoadifyDimens.Mark)) {
         val u = size.width / MARK_VIEWPORT
-        drawRoundRect(LoadifyColors.Magenta, cornerRadius = CornerRadius(8 * u))
+        drawRoundRect(LoadifyColors.Accent, cornerRadius = CornerRadius(8 * u))
         val glyph = Path().apply {
             moveTo(13 * u, 6 * u)
             lineTo(13 * u, 15 * u)
@@ -61,16 +61,13 @@ fun LoadifyMark(modifier: Modifier = Modifier) {
     }
 }
 
-/** Mark + serif "Loadify" (Get screen header). */
+/** The lowercase wordmark (home header, About). */
 @Composable
 fun LoadifyWordmark(modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        LoadifyMark()
-        Text("Loadify", style = LoadifyTheme.type.wordmark, color = LoadifyColors.OnSurface)
-    }
+    Text("loadify", style = LoadifyTheme.type.wordmark, color = LoadifyColors.OnSurface, modifier = modifier)
 }
 
-/** 44 dp header row with a serif headline and an optional trailing slot (Active/History/Settings). */
+/** Tab-screen header: big title on the left, an optional trailing slot, then the Help pill. */
 @Composable
 fun ScreenHeader(title: String, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) {
     Row(
@@ -86,12 +83,15 @@ fun ScreenHeader(title: String, modifier: Modifier = Modifier, trailing: @Compos
                 heading()
             },
         )
-        Row(verticalAlignment = Alignment.CenterVertically, content = trailing)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            trailing()
+            HelpButton()
+        }
     }
 }
 
 /**
- * Bottom sheet with tokens: Surface, top radius 24, hairline drag handle, Ink scrim. Back
+ * Bottom sheet with tokens: Surface, top radius 32, drag handle, Ink scrim. Back
  * dismisses it first and focus stays inside (Material behaviour).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -110,8 +110,8 @@ fun LoadifyBottomSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.(
             Box(
                 Modifier
                     .padding(top = 12.dp, bottom = 8.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .background(LoadifyColors.OutlineStrong, RoundedCornerShape(2.dp)),
+                    .size(width = 48.dp, height = 5.dp)
+                    .background(LoadifyColors.OutlineStrong, RoundedCornerShape(3.dp)),
             )
         },
     ) {

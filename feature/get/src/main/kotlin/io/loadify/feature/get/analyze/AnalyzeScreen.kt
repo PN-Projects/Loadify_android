@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.loadify.core.model.AppError
 import io.loadify.core.model.ErrorAction
 import io.loadify.core.ui.components.ErrorBanner
+import io.loadify.core.ui.components.GhostButton
 import io.loadify.core.ui.components.HairlineProgress
+import io.loadify.core.ui.components.LoadifyCard
+import io.loadify.core.ui.components.PrimaryButton
+import io.loadify.core.ui.components.SecondaryButton
 import io.loadify.core.ui.components.Step
 import io.loadify.core.ui.components.StepList
 import io.loadify.core.ui.components.StepState
@@ -100,39 +105,66 @@ internal fun AnalyzeScreen(
     ) {
         TopBar("Cancel", LoadifyIcon.X, onCancel)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            LinkCard(state.linkLabel, Modifier.padding(top = 24.dp))
             Text(
-                text = if (state.error == null) state.headline else "Couldn't read\nthis link",
+                text = if (state.error == null) state.headline else "We couldn't read\nthis link",
                 style = LoadifyTheme.type.analyzing,
                 color = LoadifyColors.OnSurface,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .padding(top = 56.dp)
+                    .fillMaxWidth()
+                    .padding(top = 40.dp, bottom = 16.dp)
                     .semantics {
                         heading()
                         liveRegion = LiveRegionMode.Polite
                     },
             )
+            LinkCard(state.linkLabel)
             val error = state.error
             if (error == null) {
-                HairlineProgress(progressOf(state.phase), Modifier.padding(vertical = 28.dp))
-                StepList(stepsOf(state.phase), animate = !rememberReducedMotion())
-            } else {
-                ErrorBanner(
-                    title = error.title,
-                    message = error.message,
-                    modifier = Modifier.padding(top = 28.dp),
-                    actionLabel = actionLabel(error),
-                    onAction = onErrorAction.takeIf { actionLabel(error) != null },
-                    copyLabel = "Copy details",
-                    onCopy = onCopyDetails,
+                HairlineProgress(
+                    progressOf(state.phase),
+                    Modifier.padding(vertical = 24.dp),
+                    height = LoadifyDimens.BigProgressHeight,
                 )
+                LoadifyCard(padding = 0.dp) {
+                    StepList(
+                        stepsOf(state.phase),
+                        Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
+                        animate = !rememberReducedMotion(),
+                    )
+                }
+            } else {
+                Column(
+                    Modifier.fillMaxWidth().padding(top = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    LoadifyIconView(
+                        LoadifyIcon.Alert,
+                        contentDescription = null,
+                        size = 56.dp,
+                        tint = LoadifyColors.Error,
+                    )
+                    Text(error.title, style = LoadifyTheme.type.title, color = LoadifyColors.OnSurface)
+                    Text(
+                        error.message,
+                        style = LoadifyTheme.type.body,
+                        color = LoadifyColors.OnSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 12.dp),
+                    )
+                    actionLabel(error)?.let { PrimaryButton(it, onClick = onErrorAction) }
+                    SecondaryButton("Use a different link", onClick = onCancel)
+                    GhostButton("Copy details to send to someone", onClick = onCopyDetails, icon = LoadifyIcon.Copy)
+                }
             }
         }
         Text(
-            "Parsing happens on your device. Nothing is sent to us.",
+            "This happens on your phone. Nothing is sent to us.",
             style = LoadifyTheme.type.caption,
             color = LoadifyColors.Muted,
-            modifier = Modifier.padding(top = 16.dp, bottom = 32.dp),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 28.dp),
         )
     }
 }
@@ -143,17 +175,16 @@ private fun LinkCard(label: String, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .background(LoadifyColors.Surface, LoadifyShapes.Card)
-            .border(LoadifyDimens.Hairline, LoadifyColors.Outline, LoadifyShapes.Card)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LoadifyIconView(LoadifyIcon.Link, contentDescription = null, tint = LoadifyColors.Muted)
         Column {
-            Text("Link", style = LoadifyTheme.type.caption, color = LoadifyColors.Muted)
+            Text("Your link", style = LoadifyTheme.type.caption, color = LoadifyColors.Muted)
             Text(
                 label,
-                style = LoadifyTheme.type.body,
+                style = LoadifyTheme.type.bodyStrong,
                 color = LoadifyColors.OnSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -168,7 +199,7 @@ private const val STEPS_DONE_AFTER_PREVIEW = 3
 private const val PROGRESS_PREVIEW = 0.55f
 private const val PROGRESS_ESTIMATING = 0.8f
 
-private val STEP_LABELS = listOf("Page found", "Formats listed", "Fetching preview", "Estimating sizes")
+private val STEP_LABELS = listOf("Finding the page", "Finding the video", "Getting a preview", "Working out file sizes")
 
 /** Steps per phase: the probe yields the first two together, then preview, then sizes. */
 private fun stepsOf(phase: AnalyzePhase): List<Step> {
@@ -205,7 +236,7 @@ private fun actionLabel(error: AppError): String? = when (error.action) {
     ErrorAction.FreeSpace, ErrorAction.PickNewLocation, ErrorAction.None -> null
 }
 
-@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0B0A0E)
+@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0D0D0C)
 @Composable
 private fun AnalyzePreview() {
     LoadifyTheme {
@@ -213,7 +244,7 @@ private fun AnalyzePreview() {
     }
 }
 
-@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0B0A0E)
+@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0D0D0C)
 @Composable
 private fun AnalyzeErrorPreview() {
     LoadifyTheme {

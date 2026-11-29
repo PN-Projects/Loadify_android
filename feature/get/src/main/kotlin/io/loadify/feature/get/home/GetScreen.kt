@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +29,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,7 +37,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.loadify.core.ui.components.GhostButton
+import io.loadify.core.ui.components.HelpButton
 import io.loadify.core.ui.components.ListThumbnail
+import io.loadify.core.ui.components.LoadifyCard
 import io.loadify.core.ui.components.LoadifyField
 import io.loadify.core.ui.components.LoadifyWordmark
 import io.loadify.core.ui.components.MediaRow
@@ -87,7 +91,7 @@ internal fun GetRoute(
     )
 }
 
-/** Get screen. Stateless. */
+/** Home ("New") screen. Stateless. */
 @Composable
 internal fun GetScreen(
     state: GetUiState,
@@ -104,125 +108,117 @@ internal fun GetScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = LoadifyDimens.ScreenPadding)
             .padding(top = LoadifyDimens.TopPadding, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(Modifier.height(LoadifyDimens.HeaderHeight), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = LoadifyDimens.HeaderHeight),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
             LoadifyWordmark()
+            HelpButton()
         }
         // Short windows (landscape phones): a one-line headline keeps the link field on screen.
         val compactHeight = with(LocalDensity.current) {
             LocalWindowInfo.current.containerSize.height.toDp() < COMPACT_HEIGHT
         }
         Text(
-            if (compactHeight) "Paste a link. Keep what you find." else "Paste a link.\nKeep what\nyou find.",
+            if (compactHeight) "Save a video or a song" else "Save a video\nor a song",
             style = if (compactHeight) LoadifyTheme.type.headline else LoadifyTheme.type.display,
             color = LoadifyColors.OnSurface,
-            modifier = Modifier.padding(top = if (compactHeight) 8.dp else 32.dp).semantics { heading() },
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().semantics { heading() },
         )
-        Text(
-            "Video, audio, playlists, from most sites yt-dlp can read.",
-            style = LoadifyTheme.type.caption.copy(fontSize = 14.sp),
-            color = LoadifyColors.Muted,
-            modifier = Modifier.padding(top = 16.dp, bottom = 28.dp),
-        )
-        LoadifyField(
-            state = input,
-            label = "Media link",
-            placeholder = "https://",
-            leadingIcon = LoadifyIcon.Link,
-            error = if (state.showInvalid) "That doesn't look like a web link." else null,
-            imeAction = ImeAction.Go,
-            keyboardType = KeyboardType.Uri,
-            onImeAction = onAnalyze,
-            trailing = { PasteButton("Paste", "Paste link from clipboard", onClick = onPaste) },
-        )
-        ClipboardLine(state.clipboardLink, onUseClipboard)
-        PrimaryButton(
-            text = if (state.linkCount > 1) "Analyze ${state.linkCount} links" else "Analyze",
-            onClick = onAnalyze,
-            enabled = state.linkCount > 0,
-            trailingIcon = LoadifyIcon.ArrowRight,
-        )
-        CapabilityTiles(Modifier.padding(top = 20.dp))
+        val copied = state.clipboardLink
+        if (copied != null) ClipboardCard(copied, onUseClipboard)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                if (copied != null) "Or use a different link" else "Link to the video or song",
+                style = LoadifyTheme.type.label,
+                color = LoadifyColors.OnSurface,
+            )
+            val goLabel = if (state.linkCount > 1) "Go · ${state.linkCount} links" else "Go"
+            LoadifyField(
+                state = input,
+                label = "Media link",
+                placeholder = "https://",
+                error = if (state.showInvalid) "That doesn't look like a web link." else null,
+                imeAction = ImeAction.Go,
+                keyboardType = KeyboardType.Uri,
+                onImeAction = onAnalyze,
+                // With a copied link on offer the card holds the one accent button, so Go stays small.
+                trailing = if (copied != null) {
+                    {
+                        GhostButton(
+                            goLabel,
+                            onClick = onAnalyze,
+                            icon = LoadifyIcon.ArrowRight,
+                            accent = true,
+                            enabled = state.linkCount > 0,
+                        )
+                    }
+                } else {
+                    null
+                },
+            )
+            GhostButton(
+                "Paste a copied link",
+                onClick = onPaste,
+                icon = LoadifyIcon.Clipboard,
+                contentDescription = "Paste link from clipboard",
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+            if (copied == null) {
+                PrimaryButton(
+                    text = goLabel,
+                    onClick = onAnalyze,
+                    enabled = state.linkCount > 0,
+                    trailingIcon = LoadifyIcon.ArrowRight,
+                )
+            }
+        }
         if (state.recent.isNotEmpty()) {
-            SectionLabel("Recently kept", Modifier.padding(top = 4.dp))
-            state.recent.forEach { item ->
-                MediaRow(
-                    title = item.title,
-                    meta = item.meta,
-                    onClick = { onOpenRecent(item) },
-                    thumbnail = {
-                        ListThumbnail(item.thumbnailUrl, if (item.isAudio) LoadifyIcon.Music else LoadifyIcon.Video)
-                    },
-                )
+            Column {
+                SectionLabel("Last saved", Modifier.padding(top = 0.dp))
+                state.recent.forEach { item ->
+                    MediaRow(
+                        title = item.title,
+                        meta = item.meta,
+                        onClick = { onOpenRecent(item) },
+                        thumbnail = {
+                            ListThumbnail(
+                                item.thumbnailUrl,
+                                if (item.isAudio) LoadifyIcon.Music else LoadifyIcon.Video,
+                            )
+                        },
+                    ) { GhostButton("Play", onClick = { onOpenRecent(item) }, icon = LoadifyIcon.Play) }
+                }
             }
         }
     }
 }
 
-/** "Link on clipboard: youtu.be/Ab3kQ9 · Use it" (12 dp above, 20 dp below), or the same gap. */
+/** The link found on the clipboard, with the screen's one accent button. */
 @Composable
-private fun ClipboardLine(label: String?, onUse: () -> Unit) {
-    if (label == null) {
-        Spacer(Modifier.height(20.dp))
-        return
-    }
-    Row(
-        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        LoadifyIconView(
-            LoadifyIcon.Link,
-            contentDescription = null,
-            size = LoadifyDimens.IconSmall,
-            tint = LoadifyColors.Muted,
-        )
+private fun ClipboardCard(label: String, onUse: () -> Unit) {
+    LoadifyCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            LoadifyIconView(LoadifyIcon.Clipboard, contentDescription = null, tint = LoadifyColors.OnSurface)
+            Text("You copied a link", style = LoadifyTheme.type.bodyStrong, color = LoadifyColors.OnSurface)
+        }
         Text(
-            "Link on clipboard: $label",
-            style = LoadifyTheme.type.caption,
-            color = LoadifyColors.Muted,
-            maxLines = 1,
+            label,
+            style = LoadifyTheme.type.button,
+            color = LoadifyColors.OnSurface,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
         )
-        GhostButton("Use it", onClick = onUse, accent = true)
+        PrimaryButton("Use this link", onClick = onUse, trailingIcon = LoadifyIcon.ArrowRight)
     }
 }
 
-/** The four "what it can do" tiles under Analyze. Decorative. */
-@Composable
-private fun CapabilityTiles(modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(
-            LoadifyIcon.Video to "Video",
-            LoadifyIcon.Music to "Audio",
-            LoadifyIcon.List to "Playlists",
-            LoadifyIcon.Captions to "Subtitles",
-        ).forEach { (icon, label) ->
-            Column(
-                Modifier
-                    .weight(1f)
-                    .background(LoadifyColors.Surface, LoadifyShapes.Card)
-                    .border(LoadifyDimens.Hairline, LoadifyColors.Outline, LoadifyShapes.Card)
-                    .padding(vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                LoadifyIconView(icon, contentDescription = null, tint = LoadifyColors.PurpleText)
-                // One line at any font scale: shrinks instead of breaking mid-word (manual test M22).
-                BasicText(
-                    label,
-                    style = LoadifyTheme.type.caption.copy(fontSize = 12.sp, color = LoadifyColors.Muted),
-                    maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 12.sp),
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
-            }
-        }
-    }
-}
-
-@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0B0A0E)
+@Preview(widthDp = 390, heightDp = 844, showBackground = true, backgroundColor = 0xFF0D0D0C)
 @Composable
 private fun GetScreenPreview() {
     LoadifyTheme {

@@ -8,6 +8,7 @@
 .claude/
 *.md
 !/README.md
+!/DEVELOPMENT.md
 /tools/svg2vector.py
 
 # Gradle / Android build outputs

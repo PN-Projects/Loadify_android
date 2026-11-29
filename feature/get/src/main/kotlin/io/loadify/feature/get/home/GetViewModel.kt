@@ -95,6 +95,8 @@ class GetViewModel @Inject constructor(
         savedState[DISMISSED_KEY] = UrlNormalizer.canonicalKey(link)
         clip.update { null }
         input.setTextAndPlaceCursorAtEnd(link.toUrlString())
+        // "Use this link" is the whole instruction: start reading it without a second tap on Go.
+        onAnalyze()
     }
 
     fun onAnalyze() {

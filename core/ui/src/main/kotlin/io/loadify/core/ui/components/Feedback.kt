@@ -74,10 +74,10 @@ fun ErrorBanner(
         modifier
             .fillMaxWidth()
             .background(LoadifyColors.ErrorContainer, LoadifyShapes.Card)
-            .border(LoadifyDimens.Hairline, LoadifyColors.Outline, LoadifyShapes.Card)
+            .border(2.dp, LoadifyColors.Error, LoadifyShapes.Card)
             .padding(16.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             LoadifyIconView(LoadifyIcon.Alert, contentDescription = null, tint = LoadifyColors.Error)
@@ -85,15 +85,15 @@ fun ErrorBanner(
         }
         Text(message, style = LoadifyTheme.type.body, color = LoadifyColors.OnSurface)
         if (actionLabel != null || copyLabel != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (actionLabel != null && onAction != null) GhostButton(actionLabel, onAction, accent = true)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (actionLabel != null && onAction != null) GhostButton(actionLabel, onAction)
                 if (copyLabel != null && onCopy != null) GhostButton(copyLabel, onCopy, icon = LoadifyIcon.Copy)
             }
         }
     }
 }
 
-/** Snackbar host styled with tokens: Surface, hairline border, Magenta action. */
+/** Snackbar host styled with tokens: SurfaceHigh, hairline border, underlined action. */
 @Composable
 fun LoadifySnackbarHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
     SnackbarHost(state, modifier) { data -> LoadifySnackbar(data) }

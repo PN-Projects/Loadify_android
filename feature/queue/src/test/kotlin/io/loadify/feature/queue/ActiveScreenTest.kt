@@ -27,8 +27,8 @@ class ActiveScreenTest {
         progress = 0.62f,
         percent = 62,
         statusLine = status,
-        speedLine = if (kind == CardKind.RUNNING) "62% · 8.4 MB/s" else null,
-        etaLine = if (kind == CardKind.RUNNING) "0:11 left" else null,
+        speedLine = if (kind == CardKind.RUNNING) "8.4 MB/s" else null,
+        etaLine = if (kind == CardKind.RUNNING) "About 11 seconds left" else null,
     )
 
     @Test
@@ -43,7 +43,7 @@ class ActiveScreenTest {
             }
         }
         compose.onNodeWithText("Nothing downloading.").assertExists()
-        compose.onNodeWithText("Go to Get").performClick()
+        compose.onNodeWithText("Start a new download").performClick()
         went shouldBe true
     }
 
@@ -66,8 +66,9 @@ class ActiveScreenTest {
                 )
             }
         }
-        compose.onNodeWithText("1 running").assertExists()
-        compose.onNodeWithText("62% · 8.4 MB/s").assertExists()
+        compose.onNodeWithText("1 downloading").assertExists()
+        compose.onNodeWithText("62%").assertExists()
+        compose.onNodeWithText("About 11 seconds left").assertExists()
         compose.onNodeWithText("Pause").performClick()
         compose.onNodeWithText("Retry").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Dismiss Clip 2").performScrollTo().performClick()

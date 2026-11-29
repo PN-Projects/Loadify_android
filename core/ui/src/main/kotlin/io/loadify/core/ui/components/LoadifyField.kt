@@ -37,9 +37,9 @@ import io.loadify.core.ui.theme.LoadifyShapes
 import io.loadify.core.ui.theme.LoadifyTheme
 
 /**
- * Text field: Surface, 1 dp Outline, radius 16, min 52 dp; focus border Magenta
- * 1.5 dp; error border Error plus a caption below (colour is never the only signal). Height grows
- * with font scale.
+ * Text field: Surface, 2 dp OnSurface border, radius 16, min 60 dp; focus border Accent; error
+ * border Error plus a caption below (colour is never the only signal). Height grows with font
+ * scale.
  */
 @Composable
 fun LoadifyField(
@@ -57,10 +57,10 @@ fun LoadifyField(
     var focused by remember { mutableStateOf(false) }
     val borderColor = when {
         error != null -> LoadifyColors.Error
-        focused -> LoadifyColors.Magenta
-        else -> LoadifyColors.Outline
+        focused -> LoadifyColors.Accent
+        else -> LoadifyColors.OnSurface
     }
-    val borderWidth = if (focused || error != null) 1.5.dp else LoadifyDimens.Hairline
+    val borderWidth = 2.dp
     Column(modifier) {
         Row(
             modifier = Modifier
@@ -79,7 +79,7 @@ fun LoadifyField(
                     state = state,
                     lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = LoadifyTheme.type.body.copy(color = LoadifyColors.OnSurface),
-                    cursorBrush = SolidColor(LoadifyColors.Magenta),
+                    cursorBrush = SolidColor(LoadifyColors.Accent),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = keyboardType,
                         imeAction = imeAction,

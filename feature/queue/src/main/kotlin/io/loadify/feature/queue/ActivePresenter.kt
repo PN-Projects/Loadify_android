@@ -19,6 +19,8 @@ import kotlinx.collections.immutable.toImmutableList
  */
 internal object ActivePresenter {
     private const val PERCENT = 100
+    private const val SECONDS_PER_MINUTE = 60L
+    private const val SECONDS_PER_HOUR = 3_600L
 
     fun present(jobs: List<ActiveJob>, network: NetworkState, wifiOnly: Boolean): ActiveUiState {
         val cards = ArrayList<JobCard>()
@@ -59,8 +61,8 @@ internal object ActivePresenter {
             progress = barFor(kind, fraction),
             percent = percent,
             statusLine = statusFor(kind, job, live?.stage, percent, network),
-            speedLine = if (running) speedLine(percent, live?.speedBytesPerSec, done) else null,
-            etaLine = if (running) live?.etaSec?.let { "${Formatters.duration(it)} left" } else null,
+            speedLine = if (running) speedLine(live?.speedBytesPerSec, done) else null,
+            etaLine = if (running) live?.etaSec?.let(::timeLeft) else null,
         )
     }
 
@@ -87,11 +89,20 @@ internal object ActivePresenter {
         CardKind.FAILED, CardKind.FOLDER_LOST -> job.error?.title ?: "Download stopped"
     }
 
-    /** "62% · 8.4 MB/s" as in the reference; bytes so far when neither is known yet. */
-    private fun speedLine(percent: Int?, speed: Double?, done: Long): String =
-        listOfNotNull(percent?.let { "$it%" }, speed?.let(Formatters::speed))
-            .joinToString(" · ")
-            .ifEmpty { Formatters.bytes(done) }
+    /** "8.4 MB/s"; bytes so far while the speed is not known yet. The card shows the percent itself. */
+    private fun speedLine(speed: Double?, done: Long): String =
+        speed?.let(Formatters::speed) ?: Formatters.bytes(done)
+
+    /** Time left in plain words: "About 11 seconds left", "About 3 minutes left", "About 2 hours left". */
+    private fun timeLeft(seconds: Long): String {
+        val s = seconds.coerceAtLeast(0)
+        val (amount, unit) = when {
+            s < SECONDS_PER_MINUTE -> s to "second"
+            s < SECONDS_PER_HOUR -> (s + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE to "minute"
+            else -> (s + SECONDS_PER_HOUR - 1) / SECONDS_PER_HOUR to "hour"
+        }
+        return "About $amount $unit${if (amount == 1L) "" else "s"} left"
+    }
 
     private fun kindOf(job: DownloadJob, network: NetworkState, wifiOnly: Boolean, stage: DownloadStage?): CardKind =
         when (job.status) {

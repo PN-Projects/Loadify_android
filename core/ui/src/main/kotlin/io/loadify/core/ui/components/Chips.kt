@@ -1,13 +1,14 @@
 package io.loadify.core.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -22,7 +23,7 @@ import io.loadify.core.ui.theme.LoadifyDimens
 import io.loadify.core.ui.theme.LoadifyShapes
 import io.loadify.core.ui.theme.LoadifyTheme
 
-/** Pill chip: 1 dp Outline, 13 sp Muted; selected = Magenta border and text. */
+/** 48 dp pill chip: 2 dp OutlineStrong ring with OnSurface text; selected = OnSurface fill, Ink text. */
 @Composable
 fun LoadifyChip(
     text: String,
@@ -32,23 +33,25 @@ fun LoadifyChip(
     icon: LoadifyIcon? = null,
     role: Role = Role.RadioButton,
 ) {
-    val color = if (selected) LoadifyColors.Magenta else LoadifyColors.Muted
+    val color = if (selected) LoadifyColors.Ink else LoadifyColors.OnSurface
     Row(
         modifier = modifier
-            .minimumInteractiveComponentSize()
+            .defaultMinSize(minHeight = LoadifyDimens.MinTouch)
             .clip(LoadifyShapes.Chip)
-            .border(
-                LoadifyDimens.Hairline,
-                if (selected) LoadifyColors.Magenta else LoadifyColors.Outline,
-                LoadifyShapes.Chip,
+            .then(
+                if (selected) {
+                    Modifier.background(LoadifyColors.OnSurface)
+                } else {
+                    Modifier.border(2.dp, LoadifyColors.OutlineStrong, LoadifyShapes.Chip)
+                },
             )
             .selectable(selected = selected, role = role, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon?.let { LoadifyIconView(it, contentDescription = null, size = LoadifyDimens.IconSmall, tint = color) }
-        Text(text, style = LoadifyTheme.type.caption, color = color)
+        Text(text, style = LoadifyTheme.type.ghost, color = color, maxLines = 1)
     }
 }
 
@@ -63,7 +66,7 @@ fun SegmentedChips(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         items.forEachIndexed { i, item ->
             LoadifyChip(item.text, selected = i == selectedIndex, onClick = { onSelect(i) }, icon = item.icon)
         }

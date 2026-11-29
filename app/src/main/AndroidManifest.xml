@@ -15,6 +15,13 @@
       Privacy contract: nothing is backed up or transferred off-device.
       allowBackup=false covers API < 31; dataExtractionRules excludes everything on API 31+.
     -->
+    <!-- Lets the practice guide's "Listen" button find the phone's text-to-speech engine. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".LoadifyApplication"
         android:allowBackup="false"

@@ -7,22 +7,22 @@
     android:viewportHeight="24">
     <path android:pathData="M15,5a3,3 0 1,0 6,0a3,3 0 1,0 -6,0Z"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.75"
+        android:strokeWidth="2.25"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path android:pathData="M3,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0Z"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.75"
+        android:strokeWidth="2.25"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path android:pathData="M15,19a3,3 0 1,0 6,0a3,3 0 1,0 -6,0Z"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.75"
+        android:strokeWidth="2.25"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path android:pathData="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.75"
+        android:strokeWidth="2.25"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>
