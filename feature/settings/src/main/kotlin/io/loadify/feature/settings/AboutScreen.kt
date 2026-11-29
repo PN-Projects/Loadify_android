@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,11 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.loadify.core.ui.components.GhostButton
 import io.loadify.core.ui.components.Hairline
+import io.loadify.core.ui.components.LoadifyCard
+import io.loadify.core.ui.components.RowGroup
 import io.loadify.core.ui.components.SectionLabel
 import io.loadify.core.ui.components.TopBar
 import io.loadify.core.ui.icons.LoadifyIcon
@@ -38,7 +42,7 @@ private val LICENSES = listOf(
     "aria2" to "GPL-2.0+",
     "Python" to "PSF License",
     "QuickJS" to "MIT",
-    "Instrument Serif, DM Sans" to "SIL Open Font License 1.1",
+    "Bricolage Grotesque, Figtree" to "SIL Open Font License 1.1",
     "AndroidX, Jetpack Compose, Room, Hilt, Dagger" to "Apache-2.0",
     "Kotlin, kotlinx.coroutines, kotlinx.serialization" to "Apache-2.0",
     "OkHttp, Coil" to "Apache-2.0",
@@ -81,55 +85,58 @@ internal fun AboutScreen(
     ) {
         TopBar("Back", LoadifyIcon.ChevronLeft, onBack)
         Text(
-            "Loadify",
-            style = LoadifyTheme.type.headline,
+            "loadify",
+            style = LoadifyTheme.type.display,
             color = LoadifyColors.OnSurface,
-            modifier = Modifier.semantics {
-                heading()
-            },
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp).semantics { heading() },
         )
-        Body("Version $appVersion · yt-dlp ${engineVersion ?: "not installed yet"}")
-
-        SectionLabel("Your responsibility")
-        Body(
-            "Loadify is a general-purpose tool. Only download what you have the right to save: your own " +
-                "content, openly licensed or public-domain works, or where the law and the site's terms allow it. " +
-                "Loadify doesn't sign in to sites, doesn't break copy protection and doesn't bypass paywalls.",
+        Text(
+            "Version $appVersion · yt-dlp ${engineVersion ?: "not installed yet"}",
+            style = LoadifyTheme.type.caption,
+            color = LoadifyColors.Muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 20.dp),
         )
-
-        SectionLabel("Privacy")
-        Body(
-            "No accounts, analytics, ads or crash reporting. History, settings and logs stay on this phone. " +
-                "Loadify only connects to: the links you give it and the servers they lead to; GitHub, to " +
-                "update the yt-dlp engine (you can turn that off); and the thumbnails of items you open.",
+        Note(
+            "Only save what you're allowed to",
+            "Your own videos, free-to-share ones, or where the law and the site's terms allow it. " +
+                "Loadify doesn't sign in to sites, doesn't break copy protection and doesn't get around paywalls.",
         )
-
-        SectionLabel("Background downloads")
-        Body(
-            "If downloads stop while the screen is off, your phone may be saving battery. Allow Loadify " +
-                "to run in the background in its battery settings.",
+        Note(
+            "Private",
+            "No account, no ads, no tracking, no crash reports. Your list, settings and logs stay on this " +
+                "phone. Loadify only connects to the links you give it, to GitHub to update site support " +
+                "(you can turn that off), and to fetch thumbnails.",
         )
-        GhostButton("Open app settings", onClick = onBatterySettings, icon = LoadifyIcon.ExternalLink, accent = true)
+        Note(
+            "Downloads stop when the screen is off?",
+            "Your phone may be saving battery. Let Loadify run in the background in its battery settings.",
+        ) { GhostButton("Open battery settings", onClick = onBatterySettings, icon = LoadifyIcon.ExternalLink) }
 
-        SectionLabel("Open-source licenses")
-        LICENSES.forEach { (name, license) ->
-            Column(Modifier.padding(vertical = 10.dp)) {
-                Text(name, style = LoadifyTheme.type.body, color = LoadifyColors.OnSurface)
-                Text(license, style = LoadifyTheme.type.caption, color = LoadifyColors.Muted)
+        SectionLabel("Open-source licences")
+        RowGroup {
+            LICENSES.forEach { (name, license) ->
+                Column(Modifier.padding(vertical = 12.dp)) {
+                    Text(name, style = LoadifyTheme.type.bodyStrong, color = LoadifyColors.OnSurface)
+                    Text(license, style = LoadifyTheme.type.caption, color = LoadifyColors.Muted)
+                }
+                Hairline()
             }
-            Hairline()
         }
     }
 }
 
+/** One titled paragraph in its own card, with an optional action underneath. */
 @Composable
-private fun Body(text: String) {
-    Text(
-        text,
-        style = LoadifyTheme.type.body,
-        color = LoadifyColors.Muted,
-        modifier = Modifier.padding(vertical = 4.dp),
-    )
+private fun Note(title: String, text: String, action: (@Composable () -> Unit)? = null) {
+    LoadifyCard(Modifier.padding(bottom = 12.dp)) {
+        Text(title, style = LoadifyTheme.type.bodyStrong, color = LoadifyColors.OnSurface)
+        Text(text, style = LoadifyTheme.type.body, color = LoadifyColors.Muted, modifier = Modifier.padding(top = 4.dp))
+        if (action != null) {
+            Column(Modifier.padding(top = 12.dp)) { action() }
+        }
+    }
 }
 
 private fun appVersion(context: Context): String =

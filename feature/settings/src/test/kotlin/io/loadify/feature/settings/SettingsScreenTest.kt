@@ -35,6 +35,7 @@ class SettingsScreenTest {
         }
         compose.onNodeWithText("Movies, Music/Loadify").assertExists()
         compose.onNodeWithText("Wi-Fi only").performScrollTo()
+        compose.onNodeWithText("More settings").performScrollTo().performClick()
         compose.onNodeWithText("Turbo").performScrollTo()
         compose.onNodeWithText("Quality").performScrollTo().performClick()
         picker shouldBe PickerKind.QUALITY

@@ -42,7 +42,7 @@ class GetFlowScreensTest {
             }
         }
         compose.onNodeWithText("That doesn't look like a web link.").assertExists()
-        compose.onNodeWithText("Analyze").assertIsNotEnabled()
+        compose.onNodeWithText("Go").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Paste link from clipboard").assertExists()
     }
 
@@ -57,9 +57,9 @@ class GetFlowScreensTest {
                 }, {}, {})
             }
         }
-        compose.onNodeWithText("Analyze 3 links").assertIsEnabled()
-        compose.onNodeWithText("Link on clipboard: youtu.be/Ab3kQ9").assertExists()
-        compose.onNodeWithText("Use it").performScrollTo().performClick()
+        compose.onNodeWithText("Go · 3 links").assertIsEnabled()
+        compose.onNodeWithText("youtu.be/Ab3kQ9").assertExists()
+        compose.onNodeWithText("Use this link").performScrollTo().performClick()
         used shouldBe true
     }
 
@@ -84,7 +84,7 @@ class GetFlowScreensTest {
         compose.onNodeWithText("No connection").assertExists()
         compose.onNodeWithText("Try again").performScrollTo().performClick()
         retried shouldBe true
-        compose.onNodeWithText("Parsing happens on your device. Nothing is sent to us.").assertExists()
+        compose.onNodeWithText("This happens on your phone. Nothing is sent to us.").assertExists()
     }
 
     @Test

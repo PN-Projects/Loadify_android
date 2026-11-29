@@ -7,12 +7,12 @@
     android:viewportHeight="24">
     <path android:pathData="M15,4h2a1,1 0 0,1 1,1v14a1,1 0 0,1 -1,1h-2a1,1 0 0,1 -1,-1v-14a1,1 0 0,1 1,-1Z"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.75"
+        android:strokeWidth="2.25"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path android:pathData="M7,4h2a1,1 0 0,1 1,1v14a1,1 0 0,1 -1,1h-2a1,1 0 0,1 -1,-1v-14a1,1 0 0,1 1,-1Z"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.75"
+        android:strokeWidth="2.25"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

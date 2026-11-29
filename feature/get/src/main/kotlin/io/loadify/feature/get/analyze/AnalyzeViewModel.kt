@@ -49,7 +49,7 @@ data class AnalyzeUiState(
     val errorDetails: String? = null,
 ) {
     companion object {
-        const val READING = "Reading the page…"
+        const val READING = "Reading\nyour link"
     }
 }
 
@@ -177,7 +177,7 @@ class AnalyzeViewModel @Inject constructor(
         const val UPDATING = "Updating the engine…"
 
         fun headlineFor(step: ProbeStep): String = when (step) {
-            ProbeStep.PREPARING_ENGINE -> "Preparing engine…"
+            ProbeStep.PREPARING_ENGINE -> "Getting ready…"
             ProbeStep.FOLLOWING_LINK -> "Following the link…"
             ProbeStep.READING_PAGE -> AnalyzeUiState.READING
             ProbeStep.TRYING_ANOTHER_METHOD -> "Trying another way…"

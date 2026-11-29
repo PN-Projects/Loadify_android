@@ -13,17 +13,16 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
  * Material 3 is only the behaviour base; every role maps to a Loadify token.
- * Dynamic colour is never used and v1 is dark-only. Text is never placed on Purple
- * (it is a progress/accent fill only): OnSurface on Purple fails WCAG AA.
+ * Dynamic colour is never used and v1 is dark-only.
  */
 internal val LoadifyColorScheme: ColorScheme = darkColorScheme(
-    primary = LoadifyColors.Magenta,
-    onPrimary = LoadifyColors.OnMagenta,
-    primaryContainer = LoadifyColors.DarkMagenta,
-    onPrimaryContainer = LoadifyColors.OnDarkMagenta,
-    secondary = LoadifyColors.Purple,
-    onSecondary = LoadifyColors.OnSurface,
-    tertiary = LoadifyColors.PurpleText,
+    primary = LoadifyColors.Accent,
+    onPrimary = LoadifyColors.OnAccent,
+    primaryContainer = LoadifyColors.AccentPressed,
+    onPrimaryContainer = LoadifyColors.OnAccentPressed,
+    secondary = LoadifyColors.OnSurface,
+    onSecondary = LoadifyColors.Ink,
+    tertiary = LoadifyColors.Muted,
     background = LoadifyColors.Ink,
     onBackground = LoadifyColors.OnSurface,
     surface = LoadifyColors.Surface,
@@ -57,7 +56,7 @@ object LoadifyTheme {
 
 /**
  * Root theme for every Loadify screen and preview. Clickables use a quiet OnSurface ripple (no
- * purple ripples); default content colour is OnSurface.
+ * tinted ripples); default content colour is OnSurface.
  */
 @Composable
 fun LoadifyTheme(content: @Composable () -> Unit) {

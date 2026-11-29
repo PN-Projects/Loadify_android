@@ -361,7 +361,7 @@ never in a public issue.
 | [aria2](https://aria2.github.io/) | GPL-2.0+ |
 | [Python](https://www.python.org/) | PSF License |
 | [QuickJS](https://bellard.org/quickjs/) | MIT |
-| [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif), [DM Sans](https://fonts.google.com/specimen/DM+Sans) | SIL Open Font License 1.1 |
+| [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque), [Figtree](https://fonts.google.com/specimen/Figtree) | SIL Open Font License 1.1 |
 | AndroidX, Jetpack Compose, Room, Hilt, Dagger, OkHttp, Coil, Kotlin and kotlinx libraries | Apache-2.0 |
 
 The app's About screen lists the same components.

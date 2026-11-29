@@ -72,8 +72,8 @@ class ActiveViewModelTest {
         state.runningCount shouldBe 1
         val card = state.cards.single()
         card.kind shouldBe CardKind.RUNNING
-        card.speedLine shouldBe "62% · 8.4 MB/s"
-        card.etaLine shouldBe "0:11 left"
+        card.speedLine shouldBe "8.4 MB/s"
+        card.etaLine shouldBe "About 11 seconds left"
         card.meta shouldBe "1080p MP4 · 148 MB"
     }
 

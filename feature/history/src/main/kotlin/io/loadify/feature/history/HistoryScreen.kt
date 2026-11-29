@@ -56,9 +56,9 @@ import kotlinx.coroutines.launch
 
 private val FILTERS = listOf(
     HistoryFilter.ALL to ChipItem("All"),
-    HistoryFilter.VIDEO to ChipItem("Video", LoadifyIcon.Video),
-    HistoryFilter.AUDIO to ChipItem("Audio", LoadifyIcon.Music),
-    HistoryFilter.FAILED to ChipItem("Failed", LoadifyIcon.Alert),
+    HistoryFilter.VIDEO to ChipItem("Videos"),
+    HistoryFilter.AUDIO to ChipItem("Music"),
+    HistoryFilter.FAILED to ChipItem("Failed"),
 )
 
 @Composable
@@ -148,9 +148,9 @@ internal fun HistoryScreen(
     ) {
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ScreenHeader("History") {
+                ScreenHeader("Saved") {
                     GhostButton(
-                        "Clear",
+                        "Clear list",
                         onClick = actions.onClear,
                         icon = LoadifyIcon.Trash,
                         enabled =
@@ -159,8 +159,8 @@ internal fun HistoryScreen(
                 }
                 LoadifyField(
                     state = query,
-                    label = "Search history",
-                    placeholder = "Search",
+                    label = "Search saved files",
+                    placeholder = "Search by name",
                     leadingIcon = LoadifyIcon.Search,
                     imeAction = ImeAction.Search,
                 )
@@ -183,7 +183,7 @@ internal fun HistoryScreen(
                     EmptyState(
                         LoadifyIllustration.EmptyHistory,
                         "Nothing saved yet.",
-                        body = "Finished downloads appear here.",
+                        body = "Videos and songs you download show up here.",
                     )
                 }
             }
@@ -225,19 +225,26 @@ private fun Row(item: HistoryItem, actions: HistoryActions) {
         },
     ) {
         when {
-            item.failed -> GhostButton("Retry", onClick = {
+            item.failed -> GhostButton("Try again", onClick = {
                 actions.onRetry(item)
             }, icon = LoadifyIcon.Retry, accent = true)
 
             item.missing -> GhostButton("Remove", onClick = { actions.onRemove(item) }, icon = LoadifyIcon.X)
 
-            else -> GhostButton(
-                null,
-                onClick = { actions.onShowActions(item) },
-                icon = LoadifyIcon.More,
-                contentDescription = "More actions for ${item.title}",
-                iconSize = LoadifyDimens.Icon,
-            )
+            else -> {
+                GhostButton(
+                    "Play",
+                    onClick = { actions.onOpen(item) },
+                    contentDescription = "Play ${item.title}",
+                )
+                GhostButton(
+                    null,
+                    onClick = { actions.onShowActions(item) },
+                    icon = LoadifyIcon.More,
+                    contentDescription = "More actions for ${item.title}",
+                    iconSize = LoadifyDimens.Icon,
+                )
+            }
         }
     }
 }
@@ -258,14 +265,14 @@ private fun RowActionsSheet(item: HistoryItem, actions: HistoryActions) {
                 actions.onHideActions()
                 actions.onOpen(item)
             })
-            SettingRow(LoadifyIcon.Share, "Share", "", onClick = { actions.onShare(item) })
+            SettingRow(LoadifyIcon.Share, "Send to someone", "", onClick = { actions.onShare(item) })
         }
-        SettingRow(LoadifyIcon.Copy, "Copy link", "", onClick = { actions.onCopyLink(item) })
-        SettingRow(LoadifyIcon.Download, "Download again", "", onClick = { actions.onDownloadAgain(item) })
+        SettingRow(LoadifyIcon.Copy, "Copy the original link", "", onClick = { actions.onCopyLink(item) })
+        SettingRow(LoadifyIcon.Download, "Download it again", "", onClick = { actions.onDownloadAgain(item) })
         if (!item.failed && !item.missing) {
-            SettingRow(LoadifyIcon.Trash, "Delete file", "", onClick = { actions.onDeleteFile(item) })
+            SettingRow(LoadifyIcon.Trash, "Delete the file from my phone", "", onClick = { actions.onDeleteFile(item) })
         }
-        SettingRow(LoadifyIcon.X, "Remove from history", "", onClick = { actions.onRemove(item) })
+        SettingRow(LoadifyIcon.X, "Hide from this list", "", onClick = { actions.onRemove(item) })
     }
 }
 
@@ -274,7 +281,7 @@ private fun ClearSheet(onConfirm: (Boolean) -> Unit, onDismiss: () -> Unit) {
     var deleteFiles by rememberSaveable { mutableStateOf(false) }
     LoadifyBottomSheet(onDismiss = onDismiss) {
         Text(
-            "Clear history?",
+            "Clear the whole list?",
             style = LoadifyTheme.type.title,
             color = LoadifyColors.OnSurface,
             modifier = Modifier.semantics {
@@ -298,6 +305,6 @@ private fun ClearSheet(onConfirm: (Boolean) -> Unit, onDismiss: () -> Unit) {
                 "Your saved files stay where they are"
             },
         )
-        PrimaryButton("Clear history", onClick = { onConfirm(deleteFiles) }, modifier = Modifier.padding(top = 16.dp))
+        PrimaryButton("Clear the list", onClick = { onConfirm(deleteFiles) }, modifier = Modifier.padding(top = 16.dp))
     }
 }

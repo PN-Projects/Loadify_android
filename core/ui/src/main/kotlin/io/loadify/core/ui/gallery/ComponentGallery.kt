@@ -40,6 +40,7 @@ import io.loadify.core.ui.components.PasteButton
 import io.loadify.core.ui.components.PrimaryButton
 import io.loadify.core.ui.components.QualityRow
 import io.loadify.core.ui.components.ScreenHeader
+import io.loadify.core.ui.components.SecondaryButton
 import io.loadify.core.ui.components.SectionLabel
 import io.loadify.core.ui.components.SegmentedChips
 import io.loadify.core.ui.components.SettingRow
@@ -71,6 +72,8 @@ fun ComponentGallery(modifier: Modifier = Modifier, animate: Boolean = true) {
     ) {
         LoadifyWordmark()
         Text("Paste a link.\nKeep what\nyou find.", style = LoadifyTheme.type.display, color = LoadifyColors.OnSurface)
+        SecondaryButton("Use a different link", onClick = {})
+        SecondaryButton("Stop and delete", onClick = {}, danger = true)
         ScreenHeader("Active") { Text("2 running", style = LoadifyTheme.type.caption, color = LoadifyColors.Muted) }
 
         SectionLabel("Buttons")
@@ -127,7 +130,7 @@ fun ComponentGallery(modifier: Modifier = Modifier, animate: Boolean = true) {
 
         SectionLabel("Progress")
         HairlineProgress(0.62f)
-        HairlineProgress(0.92f, color = LoadifyColors.Purple)
+        HairlineProgress(0.92f, color = LoadifyColors.OnSurface)
         HairlineProgress(null)
         StepList(
             listOf(
@@ -146,7 +149,6 @@ fun ComponentGallery(modifier: Modifier = Modifier, animate: Boolean = true) {
             progress = 0.62f,
             speedLine = "62% · 8.4 MB/s",
             etaLine = "0:11 left",
-            thumbnail = { ListThumbnail(null, LoadifyIcon.Video) },
         ) {
             GhostButton("Pause", onClick = {}, icon = LoadifyIcon.Pause)
             GhostButton("Cancel", onClick = {}, icon = LoadifyIcon.X)
@@ -157,7 +159,6 @@ fun ComponentGallery(modifier: Modifier = Modifier, animate: Boolean = true) {
             progress = 0.92f,
             postProcessing = true,
             statusLine = "Merging audio and video",
-            thumbnail = { ListThumbnail(null, LoadifyIcon.Video) },
         )
         LoadifyCard { Text("Card content", style = LoadifyTheme.type.body) }
         Thumbnail(
@@ -230,7 +231,7 @@ fun ComponentGallery(modifier: Modifier = Modifier, animate: Boolean = true) {
     }
 }
 
-@Preview(widthDp = 390, heightDp = 2600, backgroundColor = 0xFF0B0A0E, showBackground = true)
+@Preview(widthDp = 390, heightDp = 3600, backgroundColor = 0xFF0D0D0C, showBackground = true)
 @Composable
 private fun ComponentGalleryPreview() {
     LoadifyTheme { ComponentGallery(Modifier.fillMaxWidth()) }
