@@ -267,7 +267,11 @@ private fun AlreadySavedNote(saved: AlreadySaved, onOpen: () -> Unit) {
 
 @Composable
 private fun Chips(state: OptionsUiState, actions: OptionsActions) {
-    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        Modifier.padding(top = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             state.tabs.forEach { tab ->
                 LoadifyChip(
