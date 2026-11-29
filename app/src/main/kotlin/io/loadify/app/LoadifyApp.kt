@@ -5,6 +5,11 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +21,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,12 +38,14 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.loadify.core.ui.components.BottomTabBar
 import io.loadify.core.ui.components.GhostButton
 import io.loadify.core.ui.components.LoadifyBottomSheet
 import io.loadify.core.ui.components.LoadifySnackbarHost
+import io.loadify.core.ui.components.LocalOnHelp
 import io.loadify.core.ui.components.PrimaryButton
 import io.loadify.core.ui.components.TabItem
 import io.loadify.core.ui.icons.LoadifyIcon
@@ -58,17 +66,21 @@ import io.loadify.feature.settings.navigation.settingsScreens
 import kotlin.reflect.KClass
 import kotlinx.coroutines.launch
 
+private const val ENTER_MS = 220
+private const val EXIT_MS = 120
+private const val SLIDE_FRACTION = 12
+
 /** The four tabs and the route class that marks each one's root screen. */
 private enum class Tab(val label: String, val icon: LoadifyIcon, val root: KClass<*>) {
-    GET("Get", LoadifyIcon.Link, GetRoute::class),
-    ACTIVE("Active", LoadifyIcon.ArrowDownToLine, ActiveRoute::class),
-    HISTORY("History", LoadifyIcon.History, HistoryRoute::class),
+    GET("New", LoadifyIcon.Link, GetRoute::class),
+    ACTIVE("Downloads", LoadifyIcon.ArrowDownToLine, ActiveRoute::class),
+    HISTORY("Saved", LoadifyIcon.Folder, HistoryRoute::class),
     SETTINGS("Settings", LoadifyIcon.Sliders, SettingsRoute::class),
 }
 
 /**
- * App root: navigation host, bottom tab bar (only on tab roots; hidden on Analyze, Options and
- * the other flow screens), app-wide snackbars, intent routing and the notification rationale.
+ * App root: navigation host, bottom tab bar (only on tab roots; hidden on Analyze, Options, the
+ * practice guide and the other flow screens), app-wide snackbars, intent routing and the notification rationale.
  */
 @Composable
 fun LoadifyApp(viewModel: AppViewModel = hiltViewModel()) {
@@ -102,29 +114,47 @@ fun LoadifyApp(viewModel: AppViewModel = hiltViewModel()) {
                 .then(if (tab == null) Modifier.navigationBarsPadding() else Modifier)
                 .imePadding(),
         ) {
-            NavHost(nav, startDestination = GetRoute) {
-                getFlow(
+            val openGuide = remember(nav) { { nav.navigate(GuideRoute) { launchSingleTop = true } } }
+            CompositionLocalProvider(LocalOnHelp provides openGuide) {
+                NavHost(
                     nav,
-                    GetFlowCallbacks(
-                        onQueued = { count ->
-                            // Unwind the Get flow first; otherwise Active would be saved as part of
-                            // the Get tab's stack and come back when Get is tapped.
-                            nav.popBackStack<GetRoute>(inclusive = false)
-                            nav.navigateToTab(ActiveRoute())
-                            showMessage(if (count > 1) "Added $count to queue" else "Added to queue")
-                            viewModel.onQueued(needsNotificationPermission(context))
-                        },
+                    startDestination = GetRoute,
+                    enterTransition = {
+                        fadeIn(tween(ENTER_MS)) +
+                            slideInHorizontally(tween(ENTER_MS)) { it / SLIDE_FRACTION }
+                    },
+                    exitTransition = { fadeOut(tween(EXIT_MS)) },
+                    popEnterTransition = {
+                        fadeIn(tween(ENTER_MS)) + slideInHorizontally(tween(ENTER_MS)) { -it / SLIDE_FRACTION }
+                    },
+                    popExitTransition = {
+                        fadeOut(tween(EXIT_MS)) + slideOutHorizontally(tween(EXIT_MS)) { it / SLIDE_FRACTION }
+                    },
+                ) {
+                    getFlow(
+                        nav,
+                        GetFlowCallbacks(
+                            onQueued = { count ->
+                                // Unwind the Get flow first; otherwise Active would be saved as part of
+                                // the Get tab's stack and come back when Get is tapped.
+                                nav.popBackStack<GetRoute>(inclusive = false)
+                                nav.navigateToTab(ActiveRoute())
+                                showMessage(if (count > 1) "$count downloads started" else "Download started")
+                                viewModel.onQueued(needsNotificationPermission(context))
+                            },
+                            onOpenSettings = { nav.navigateToTab(SettingsRoute) },
+                            onMessage = showMessage,
+                        ),
+                    )
+                    activeScreen(
+                        onGoToGet = { nav.navigateToTab(GetRoute) },
                         onOpenSettings = { nav.navigateToTab(SettingsRoute) },
                         onMessage = showMessage,
-                    ),
-                )
-                activeScreen(
-                    onGoToGet = { nav.navigateToTab(GetRoute) },
-                    onOpenSettings = { nav.navigateToTab(SettingsRoute) },
-                    onMessage = showMessage,
-                )
-                historyScreen(onAnalyze = nav::navigateToAnalyze, onMessage = showMessage)
-                settingsScreens(nav, onMessage = showMessage)
+                    )
+                    historyScreen(onAnalyze = nav::navigateToAnalyze, onMessage = showMessage)
+                    settingsScreens(nav, onMessage = showMessage)
+                    composable<GuideRoute> { GuideScreen(onClose = { nav.popBackStack() }) }
+                }
             }
             LoadifySnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
