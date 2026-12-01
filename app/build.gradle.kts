@@ -44,6 +44,8 @@ android {
         applicationId = "io.loadify"
         versionCode = appVersionCode
         versionName = appVersionName
+        // In-app updates come only from this repository's GitHub Releases (public, not a secret).
+        buildConfigField("String", "RELEASES_REPO", "\"PN-Projects/Loadify_android\"")
         testInstrumentationRunner = "io.loadify.app.HiltTestRunner"
         // `-Ploadify.liveSmoke` runs only live end-to-end tests; normal connected runs skip them.
         val live = providers.gradleProperty("loadify.liveSmoke").isPresent
@@ -118,6 +120,7 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":core:data"))
     implementation(project(":core:download"))
+    implementation(project(":core:update"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
@@ -147,6 +150,9 @@ val allowedPermissions = setOf(
     "android.permission.WAKE_LOCK",
     // Android 8-9 only (maxSdkVersion 28), for the public Movies/Music folders.
     "android.permission.WRITE_EXTERNAL_STORAGE",
+    // In-app updates: hand Loadify's own verified update to Android's installer, which still asks
+    // the person to allow it for Loadify and to confirm each install.
+    "android.permission.REQUEST_INSTALL_PACKAGES",
     // AndroidX internal, signature-level: only this app can hold it.
     "io.loadify.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
 )

@@ -107,7 +107,7 @@ internal fun AboutScreen(
             "Private",
             "No account, no ads, no tracking, no crash reports. Your list, settings and logs stay on this " +
                 "phone. Loadify only connects to the links you give it, to GitHub to update site support " +
-                "(you can turn that off), and to fetch thumbnails.",
+                "and to check for Loadify updates (you can turn both off), and to fetch thumbnails.",
         )
         Note(
             "Downloads stop when the screen is off?",

@@ -41,6 +41,22 @@ sealed class AppError(
     class EngineBusy(cause: Throwable? = null, detail: String? = null) :
         AppError(ErrorCode.ENGINE_BUSY, cause, detail)
 
+    class UpdateCheckFailed(cause: Throwable? = null, detail: String? = null) :
+        AppError(ErrorCode.UPDATE_CHECK_FAILED, cause, detail)
+
+    class UpdateNoApk(cause: Throwable? = null, detail: String? = null) :
+        AppError(ErrorCode.UPDATE_NO_APK, cause, detail)
+
+    class UpdateVerifyFailed(cause: Throwable? = null, detail: String? = null) :
+        AppError(ErrorCode.UPDATE_VERIFY_FAILED, cause, detail)
+
+    /** The installed app is signed with another key than the releases (e.g. a developer build). */
+    class UpdateKeyMismatch(cause: Throwable? = null, detail: String? = null) :
+        AppError(ErrorCode.UPDATE_KEY_MISMATCH, cause, detail)
+
+    class UpdateInstallFailed(cause: Throwable? = null, detail: String? = null) :
+        AppError(ErrorCode.UPDATE_INSTALL_FAILED, cause, detail)
+
     class EngineUpdateFailed(cause: Throwable? = null, detail: String? = null) :
         AppError(ErrorCode.ENGINE_UPDATE_FAILED, cause, detail)
 
@@ -134,6 +150,11 @@ sealed class AppError(
             ErrorCode.ENGINE_INIT_FAILED -> EngineInitFailed(detail = detail)
             ErrorCode.ENGINE_BUSY -> EngineBusy(detail = detail)
             ErrorCode.ENGINE_UPDATE_FAILED -> EngineUpdateFailed(detail = detail)
+            ErrorCode.UPDATE_CHECK_FAILED -> UpdateCheckFailed(detail = detail)
+            ErrorCode.UPDATE_NO_APK -> UpdateNoApk(detail = detail)
+            ErrorCode.UPDATE_VERIFY_FAILED -> UpdateVerifyFailed(detail = detail)
+            ErrorCode.UPDATE_KEY_MISMATCH -> UpdateKeyMismatch(detail = detail)
+            ErrorCode.UPDATE_INSTALL_FAILED -> UpdateInstallFailed(detail = detail)
             ErrorCode.TIMEOUT_PROBE -> TimeoutProbe(detail = detail)
             ErrorCode.INVALID_INPUT -> InvalidInput(detail = detail)
             ErrorCode.UNKNOWN -> Unknown(detail = detail)

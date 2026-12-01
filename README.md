@@ -42,6 +42,8 @@ downloaded while you practise.
 - **Your folders.** Saves to Movies/Loadify and Music/Loadify, or any folder you pick.
 - **Saved list.** Search what you have kept, play it, send it, or download it again.
 - **Accessible.** TalkBack labels, 200 % font support, and WCAG AA contrast for every text colour.
+- **Updates itself.** When a new release is out, Loadify offers it, downloads it from GitHub, checks it
+  and asks Android to install it. "Later" waits a few days; **Settings > Check for updates** works any time.
 
 ## Download
 
@@ -62,6 +64,11 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 Requires Android 8.0 (API 26) or newer. Every APK is built and signed by CI from a tagged commit;
 updates install over the previous version because the signing key never changes.
 
+Installed Loadify updates itself from this page. Before an update reaches Android's installer it must
+match the published SHA-256, carry Loadify's package name and the release's version, and be signed
+with the same key as the installed app. Android asks you to allow installs from Loadify once, and to
+confirm every update. If you would rather not allow that, download the new APK here instead.
+
 ## Responsible use
 
 Loadify is a general-purpose tool. Only download what you have the right to save: your own
@@ -74,7 +81,8 @@ not bypass paywalls. When a site requires a login, Loadify says so instead of wo
 - No accounts, analytics, ads, crash reporting or remote configuration.
 - History, settings and logs stay on the phone. Backups and device transfer are disabled for app data.
 - Loadify connects only to: the links you give it and the servers they lead to; GitHub, to update
-  the yt-dlp engine (can be turned off); and the thumbnails of items you open.
+  the yt-dlp engine and to check for and download Loadify updates (each can be turned off); and the
+  thumbnails of items you open.
 - Logs never contain query strings or tokens, and are exported only when you choose a file.
 
 The full permission list and the reason for each one is in

@@ -53,6 +53,7 @@ Loadify_android/
 │   ├── storage/           MediaStore, SAF and legacy saving
 │   ├── data/              Room, DataStore, local logs
 │   ├── download/          coordinator, job runner, foreground service
+│   ├── update/            in-app updates from GitHub Releases: check, download, verify, install
 │   ├── ui/                design system: tokens, fonts, icons, components
 │   └── testing/           fakes shared by tests
 ├── build-logic/           Gradle convention plugins and module rules
@@ -215,6 +216,7 @@ Permissions, and nothing else (checked by CI on every build):
 | `POST_NOTIFICATIONS` | Progress and completion (asked in context, once) |
 | `WAKE_LOCK` | Held only while downloading |
 | `WRITE_EXTERNAL_STORAGE` | Android 8 and 9 only, for the public Movies and Music folders |
+| `REQUEST_INSTALL_PACKAGES` | Hands Loadify's own verified update to Android's installer; Android still asks the person to allow it and to confirm each install |
 
 ## Security model
 
@@ -223,7 +225,7 @@ How to report a vulnerability is in the [README](README.md#security).
 | Layer | Protection |
 |---|---|
 | **App** | Least-privilege permissions (verified by CI); only `http`/`https` links accepted from other apps; the only exported component is the main activity; no backups of app data |
-| **Network** | No cookies or logins; private and loopback addresses are refused when Loadify itself follows links (SSRF guard); engine updates only from GitHub, verified against published SHA-256 checksums with rollback |
+| **Network** | No cookies or logins; private and loopback addresses are refused when Loadify itself follows links (SSRF guard); engine updates only from GitHub, verified against published SHA-256 checksums with rollback; app updates only over HTTPS from GitHub's release hosts, size-capped, matched against `SHA256SUMS.txt` and GitHub's asset digest, and checked for package name, versionCode and the installed signing key before Android's installer sees them |
 | **Engine** | Arguments are passed as lists, never shell strings; links come after `--`; untrusted output is parsed with size limits on every field |
 | **Storage** | Files are written to a private staging area, verified, synced, then published; picked folders keep only the access they need and grants are released when unused |
 | **Release** | R8 shrinking, APK Signature Scheme v2/v3 only, signing key held only in encrypted repository secrets, clean-room CI builds without a shared cache |

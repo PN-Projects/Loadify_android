@@ -1,5 +1,6 @@
 package io.loadify.core.engine.internal
 
+import io.loadify.core.algo.url.GitHubHosts
 import java.io.IOException
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -16,9 +17,6 @@ internal class GitHubOnlyInterceptor : Interceptor {
     }
 
     companion object {
-        private val EXACT = setOf("github.com", "api.github.com")
-        private const val ASSET_SUFFIX = ".githubusercontent.com"
-
-        fun isAllowed(host: String): Boolean = host in EXACT || host.endsWith(ASSET_SUFFIX)
+        fun isAllowed(host: String): Boolean = GitHubHosts.isReleaseHost(host)
     }
 }

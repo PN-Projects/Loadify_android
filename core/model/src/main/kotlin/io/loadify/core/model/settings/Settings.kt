@@ -14,6 +14,10 @@ import io.loadify.core.model.media.VideoContainer
  * @property engineLastCheck epoch millis of the last engine update check.
  * @property extractorArgs "Advanced" yt-dlp `--extractor-args` value, appended to every attempt.
  * @property notificationPromptShown the one-time notification rationale was shown (Android 13+).
+ * @property appUpdateAutoCheck look for a new Loadify release at most once a day.
+ * @property appUpdateLastCheck epoch millis of the last app update check.
+ * @property appUpdateSnoozedVersion release the user answered "Later" to; not prompted again until
+ *   [appUpdateSnoozedUntil] (Settings still shows it).
  */
 data class Settings(
     val saveLocationType: DestinationType = DestinationType.MEDIASTORE,
@@ -37,6 +41,10 @@ data class Settings(
     val probeTimeoutSec: Int = DEFAULT_PROBE_TIMEOUT_SEC,
     val extractorArgs: String = "",
     val notificationPromptShown: Boolean = false,
+    val appUpdateAutoCheck: Boolean = true,
+    val appUpdateLastCheck: Long = 0,
+    val appUpdateSnoozedVersion: String = "",
+    val appUpdateSnoozedUntil: Long = 0,
 ) {
     /**
      * Clamps numeric ranges and repairs inconsistent combinations. Idempotent. O(L) in the
@@ -52,6 +60,9 @@ data class Settings(
         speedLimitKbps = speedLimitKbps.coerceIn(0, MAX_SPEED_LIMIT_KBPS),
         probeTimeoutSec = probeTimeoutSec.coerceIn(MIN_PROBE_TIMEOUT_SEC, MAX_PROBE_TIMEOUT_SEC),
         engineLastCheck = engineLastCheck.coerceAtLeast(0),
+        appUpdateLastCheck = appUpdateLastCheck.coerceAtLeast(0),
+        appUpdateSnoozedUntil = appUpdateSnoozedUntil.coerceAtLeast(0),
+        appUpdateSnoozedVersion = appUpdateSnoozedVersion.take(MAX_VERSION_LENGTH),
         subtitleLangs = subtitleLangs.take(MAX_TEXT_LENGTH),
         extractorArgs = extractorArgs.take(MAX_TEXT_LENGTH),
     )
@@ -65,5 +76,6 @@ data class Settings(
         const val MAX_PROBE_TIMEOUT_SEC = 120
         const val MAX_SPEED_LIMIT_KBPS = 1_000_000
         const val MAX_TEXT_LENGTH = 512
+        const val MAX_VERSION_LENGTH = 64
     }
 }

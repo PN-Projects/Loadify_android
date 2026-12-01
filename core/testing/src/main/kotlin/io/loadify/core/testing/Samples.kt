@@ -15,6 +15,8 @@ import io.loadify.core.model.media.PlaylistInfo
 import io.loadify.core.model.media.ProbeResult
 import io.loadify.core.model.media.RawFormat
 import io.loadify.core.model.media.SubtitleTrack
+import io.loadify.core.update.AppRelease
+import io.loadify.core.update.ReleaseApk
 
 /** Realistic sample data for feature tests: probe results shaped like yt-dlp output, and jobs. */
 object Samples {
@@ -158,5 +160,20 @@ object Samples {
         createdAt = id,
         startedAt = id,
         finishedAt = finishedAt,
+    )
+
+    /** A release newer than the 1.0.1 test build, with an x86_64 APK, like GitHub publishes. */
+    fun release(version: String = "1.2.0", withApk: Boolean = true): AppRelease = AppRelease(
+        version = version,
+        versionCode = version.split('.').let { (a, b, c) -> a.toInt() * 10_000 + b.toInt() * 100 + c.toInt() },
+        notes = "* Faster downloads",
+        highlights = listOf("Faster downloads"),
+        pageUrl = "https://github.com/o/r/releases/tag/v$version",
+        apk = if (withApk) {
+            ReleaseApk("Loadify-$version-x86_64.apk", "https://github.com/o/r/a.apk", 64 * MB, "a".repeat(64))
+        } else {
+            null
+        },
+        checksumsUrl = "https://github.com/o/r/SHA256SUMS.txt",
     )
 }

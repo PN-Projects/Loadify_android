@@ -20,11 +20,11 @@ object ModuleGraph {
 
     private val CORE_ALL = setOf(
         ":core:model", ":core:algo", ":core:ui", ":core:engine",
-        ":core:storage", ":core:data", ":core:download",
+        ":core:storage", ":core:data", ":core:download", ":core:update",
     )
 
     private val FEATURE_ALLOWED = setOf(
-        ":core:ui", ":core:model", ":core:algo", ":core:data", ":core:download",
+        ":core:ui", ":core:model", ":core:algo", ":core:data", ":core:download", ":core:update",
     )
 
     private val ALLOWED: Map<String, Set<String>> = mapOf(
@@ -35,6 +35,8 @@ object ModuleGraph {
         ":core:storage" to setOf(":core:model", ":core:algo"),
         ":core:data" to setOf(":core:model", ":core:algo"),
         ":core:download" to setOf(":core:model", ":core:algo", ":core:engine", ":core:storage", ":core:data"),
+        // App self-update: talks to GitHub Releases and the system package installer only.
+        ":core:update" to setOf(":core:model", ":core:algo", ":core:data"),
         TESTING to CORE_ALL,
     )
 
