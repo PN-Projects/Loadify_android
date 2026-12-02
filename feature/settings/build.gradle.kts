@@ -11,4 +11,5 @@ dependencies {
     implementation(project(":core:algo"))
     implementation(project(":core:data"))
     implementation(project(":core:download"))
+    implementation(project(":core:update"))
 }

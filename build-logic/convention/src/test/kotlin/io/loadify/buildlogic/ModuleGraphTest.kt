@@ -38,11 +38,22 @@ class ModuleGraphTest {
     }
 
     @Test
+    fun `app updates reach only model, algo and data`() {
+        listOf(":core:data", ":core:algo", ":core:model").forEach {
+            assertNull(ModuleGraph.violation(":core:update", it, inTestConfiguration = false))
+        }
+        listOf(":core:engine", ":core:storage", ":core:download", ":core:ui").forEach {
+            assertNotNull(ModuleGraph.violation(":core:update", it, inTestConfiguration = false))
+        }
+        assertNull(ModuleGraph.violation(":feature:settings", ":core:update", inTestConfiguration = false))
+    }
+
+    @Test
     fun `every module in settings has a rule`() {
         val modules = listOf(
             ":app", ":feature:get", ":feature:queue", ":feature:history", ":feature:settings",
             ":core:ui", ":core:model", ":core:algo", ":core:engine", ":core:storage",
-            ":core:data", ":core:download", ":core:testing",
+            ":core:data", ":core:download", ":core:update", ":core:testing",
         )
         assertEquals(emptyList<String>(), ModuleGraph.uncovered(modules))
     }

@@ -87,6 +87,7 @@ internal fun SettingsRoute(
                 }
             },
             onAbout = onOpenAbout,
+            onCheckUpdates = viewModel::onCheckUpdates,
         ),
     )
     state.picker?.let { picker ->
@@ -115,11 +116,12 @@ internal data class SettingsActions(
     val onExportLogs: () -> Unit = {},
     val onClearCache: () -> Unit = {},
     val onAbout: () -> Unit = {},
+    val onCheckUpdates: () -> Unit = {},
 )
 
 /**
  * Settings: the handful most people need sit in three cards; everything else opens under
- * "More settings" so the first screen stays short.
+ * "More settings" so the first screen stays short. "Check for updates" is always the last row.
  */
 @Composable
 internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, modifier: Modifier = Modifier) {
@@ -180,6 +182,16 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
             modifier = Modifier.padding(top = 20.dp).align(Alignment.CenterHorizontally),
         )
         AnimatedVisibility(more) { MoreSettings(state, actions) }
+
+        RowGroup(Modifier.padding(top = 20.dp)) {
+            SettingRow(
+                LoadifyIcon.Download,
+                "Check for updates",
+                state.appUpdate.value,
+                actions.onCheckUpdates,
+                subtitle = state.appUpdate.subtitle,
+            )
+        }
     }
 }
 
@@ -252,6 +264,17 @@ private fun MoreSettings(state: SettingsUiState, actions: SettingsActions) {
                 s.extractorArgs.ifBlank { "None" },
                 { actions.onEditText(TextKind.EXTRACTOR_ARGS) },
                 subtitle = "For every link. Leave empty if unsure",
+            )
+        }
+
+        SectionLabel("App updates")
+        RowGroup {
+            LoadifyToggleRow(
+                LoadifyIcon.Download,
+                "Check automatically",
+                s.appUpdateAutoCheck,
+                { actions.onToggle(Toggle.APP_UPDATE_AUTO_CHECK, it) },
+                subtitle = "Once a day. Always asks before downloading",
             )
         }
 

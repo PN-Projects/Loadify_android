@@ -13,6 +13,7 @@ import io.loadify.core.download.SaveMode
 import io.loadify.core.download.StorageLocations
 import io.loadify.core.model.AppError
 import io.loadify.core.model.Outcome
+import io.loadify.core.model.common.AppBuildInfo
 import io.loadify.core.model.download.Destination
 import io.loadify.core.model.download.DestinationType
 import io.loadify.core.model.media.AudioFormat
@@ -23,6 +24,8 @@ import io.loadify.core.model.settings.FilenameTemplate
 import io.loadify.core.model.settings.Settings
 import io.loadify.core.ui.components.SaveChoice
 import io.loadify.core.ui.components.SaveLocationUi
+import io.loadify.core.update.AppUpdates
+import io.loadify.core.update.UpdateState
 import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -51,13 +54,25 @@ data class PickerSection(val title: String?, val options: ImmutableList<PickerOp
 data class Picker(val kind: PickerKind, val title: String, val sections: ImmutableList<PickerSection>)
 
 /** On/off settings. */
-enum class Toggle { ASK_EVERY_TIME, EMBED_METADATA, WIFI_ONLY, TURBO, AUTO_RESUME, ENGINE_AUTO_CHECK }
+enum class Toggle {
+    ASK_EVERY_TIME,
+    EMBED_METADATA,
+    WIFI_ONLY,
+    TURBO,
+    AUTO_RESUME,
+    ENGINE_AUTO_CHECK,
+    APP_UPDATE_AUTO_CHECK,
+}
 
 /** Free-text settings edited in a sheet. */
 enum class TextKind { SUBTITLE_LANGS, EXTRACTOR_ARGS }
 
 @Immutable
 data class TextEdit(val kind: TextKind, val title: String, val hint: String, val value: String)
+
+/** The "Check for updates" row: its value and subtitle for the update pipeline's state. */
+@Immutable
+data class AppUpdateRow(val value: String = "Check", val subtitle: String = "")
 
 @Immutable
 data class SettingsUiState(
@@ -68,6 +83,7 @@ data class SettingsUiState(
     val picker: Picker? = null,
     val textEdit: TextEdit? = null,
     val saveSheet: SaveLocationUi? = null,
+    val appUpdate: AppUpdateRow = AppUpdateRow(),
 )
 
 sealed interface SettingsEffect {
@@ -87,6 +103,8 @@ class SettingsViewModel @Inject constructor(
     private val locations: StorageLocations,
     private val engine: EngineRepository,
     private val logs: LogExporter,
+    private val updates: AppUpdates,
+    private val build: AppBuildInfo,
 ) : ViewModel() {
     private data class Local(
         val engineVersion: String? = null,
@@ -100,7 +118,10 @@ class SettingsViewModel @Inject constructor(
     private val effects = Channel<SettingsEffect>(Channel.BUFFERED)
     val effect: Flow<SettingsEffect> = effects.receiveAsFlow()
 
-    val state: StateFlow<SettingsUiState> = combine(repo.settings, local) { s, l ->
+    /** True from a tap on "Check for updates" until its answer, so only that check gets a message. */
+    private var awaitingCheck = false
+
+    val state: StateFlow<SettingsUiState> = combine(repo.settings, local, updates.state) { s, l, u ->
         SettingsUiState(
             settings = s,
             saveTo = saveLabel(s),
@@ -109,11 +130,13 @@ class SettingsViewModel @Inject constructor(
             picker = l.picker,
             textEdit = l.textEdit,
             saveSheet = l.saveSheet?.let(::sheetUi),
+            appUpdate = appUpdateRow(u, build.versionName),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
 
     init {
         viewModelScope.launch { local.update { it.copy(engineVersion = engine.version()) } }
+        viewModelScope.launch { updates.state.collect(::onUpdateState) }
     }
 
     // --- Toggles ---
@@ -131,6 +154,7 @@ class SettingsViewModel @Inject constructor(
                 Toggle.TURBO -> s.copy(turboAria2c = on)
                 Toggle.AUTO_RESUME -> s.copy(autoResume = on)
                 Toggle.ENGINE_AUTO_CHECK -> s.copy(engineAutoCheck = on)
+                Toggle.APP_UPDATE_AUTO_CHECK -> s.copy(appUpdateAutoCheck = on)
                 Toggle.ASK_EVERY_TIME -> s
             }
         }
@@ -267,6 +291,37 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    // --- App updates ---
+
+    /** With a release already found, shows its prompt again; otherwise asks GitHub now. */
+    fun onCheckUpdates() {
+        val current = updates.state.value
+        if (current.release != null) {
+            updates.reopenPrompt()
+        } else if (current != UpdateState.Checking) {
+            awaitingCheck = true
+            updates.checkNow()
+        }
+    }
+
+    /** A found release opens the app's update sheet; only "nothing new" and failures need a message here. */
+    private suspend fun onUpdateState(state: UpdateState) {
+        if (!awaitingCheck || state == UpdateState.Idle || state == UpdateState.Checking) return
+        awaitingCheck = false
+        val message = when (state) {
+            is UpdateState.UpToDate -> "Loadify is up to date (version ${state.currentVersion})"
+
+            is UpdateState.Failed -> if (state.error is AppError.NoNetwork) {
+                "No connection. Check again when you're online."
+            } else {
+                state.error.message
+            }
+
+            else -> null
+        }
+        message?.let { effects.send(SettingsEffect.Message(it)) }
+    }
+
     fun onExportLogs(targetUri: String?) {
         if (targetUri == null) return
         viewModelScope.launch {
@@ -341,5 +396,37 @@ class SettingsViewModel @Inject constructor(
                 .joinToString(",")
 
         private val LANGUAGE = Regex("[a-z]{2,3}(-[a-z0-9]{2,8})*")
+
+        /** Row text for each pipeline state. O(1). */
+        internal fun appUpdateRow(state: UpdateState, currentVersion: String): AppUpdateRow {
+            val next = state.release?.version
+            return when (state) {
+                UpdateState.Idle -> AppUpdateRow("Check", "You have version $currentVersion")
+
+                UpdateState.Checking -> AppUpdateRow("Checking…", "You have version $currentVersion")
+
+                is UpdateState.UpToDate -> AppUpdateRow("Check", "Up to date · version $currentVersion")
+
+                is UpdateState.Available -> AppUpdateRow("Update", "Version $next is available")
+
+                is UpdateState.NeedsInstallPermission -> AppUpdateRow(
+                    "Update",
+                    "Version $next · allow installs to continue",
+                )
+
+                is UpdateState.Downloading -> AppUpdateRow("${state.percent}%", "Downloading version $next")
+
+                is UpdateState.Verifying -> AppUpdateRow("Checking…", "Checking version $next")
+
+                is UpdateState.ReadyToInstall -> AppUpdateRow("Install", "Version $next is downloaded")
+
+                is UpdateState.Installing -> AppUpdateRow("Installing…", "Confirm in Android's installer")
+
+                is UpdateState.Failed -> AppUpdateRow(
+                    if (state.error.retryable) "Retry" else "Details",
+                    state.error.title,
+                )
+            }
+        }
     }
 }

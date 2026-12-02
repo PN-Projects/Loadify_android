@@ -9,6 +9,7 @@ dependencies {
     api(project(":core:data"))
     api(project(":core:storage"))
     api(project(":core:download"))
+    api(project(":core:update"))
     api(libs.kotlinx.coroutines.test)
     api(libs.junit4)
 }

@@ -1,5 +1,6 @@
 package io.loadify.feature.settings
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -13,6 +14,7 @@ import io.loadify.core.ui.theme.LoadifyTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class SettingsScreenTest {
@@ -50,5 +52,27 @@ class SettingsScreenTest {
         }
         compose.onNodeWithText("Wi-Fi only").performScrollTo().assertIsOn()
         compose.onNodeWithText("Ask every time").assertIsOff()
+    }
+
+    @Test
+    @Config(qualifiers = "w390dp-h3000dp-xhdpi")
+    fun `check for updates is the last row and always visible`() {
+        var checked = 0
+        compose.setContent {
+            LoadifyTheme {
+                SettingsScreen(
+                    SettingsUiState(appUpdate = AppUpdateRow("Update", "Version 1.2.0 is available")),
+                    SettingsActions(onCheckUpdates = { checked++ }),
+                )
+            }
+        }
+        compose.onNodeWithText("Version 1.2.0 is available").assertIsDisplayed()
+        compose.onNodeWithText("Check for updates").performClick()
+        checked shouldBe 1
+        compose.onNodeWithText("More settings").performClick()
+        compose.onNodeWithText("App updates").assertIsDisplayed()
+        val updates = compose.onNodeWithText("Check for updates").fetchSemanticsNode().boundsInRoot
+        val housekeeping = compose.onNodeWithText("Clear cache").fetchSemanticsNode().boundsInRoot
+        (updates.top > housekeeping.bottom) shouldBe true
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+      Lets Loadify hand its own verified update to Android's installer. Android still asks the
+      person to allow "Install unknown apps" for Loadify and to confirm every install.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <!-- Not exported: only the system installer, through Loadify's own PendingIntent, reaches it. -->
+        <receiver
+            android:name=".internal.UpdateInstallReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

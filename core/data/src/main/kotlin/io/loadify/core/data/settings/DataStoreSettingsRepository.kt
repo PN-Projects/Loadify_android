@@ -75,6 +75,10 @@ internal class DataStoreSettingsRepository @Inject constructor(
         val AUTO_RESUME = booleanPreferencesKey("auto_resume")
         val TRUE_BLACK = booleanPreferencesKey("true_black")
         val NOTIFICATION_PROMPT = booleanPreferencesKey("notification_prompt_shown")
+        val APP_UPDATE_AUTO_CHECK = booleanPreferencesKey("app_update_auto_check")
+        val APP_UPDATE_LAST_CHECK = longPreferencesKey("app_update_last_check")
+        val APP_UPDATE_SNOOZED_VERSION = stringPreferencesKey("app_update_snoozed_version")
+        val APP_UPDATE_SNOOZED_UNTIL = longPreferencesKey("app_update_snoozed_until")
         val PROBE_TIMEOUT_SEC = intPreferencesKey("probe_timeout_sec")
         val EXTRACTOR_ARGS = stringPreferencesKey("extractor_args")
 
@@ -116,6 +120,10 @@ internal class DataStoreSettingsRepository @Inject constructor(
                 autoResume = p.getOr(AUTO_RESUME, d.autoResume),
                 trueBlack = p.getOr(TRUE_BLACK, d.trueBlack),
                 notificationPromptShown = p.getOr(NOTIFICATION_PROMPT, d.notificationPromptShown),
+                appUpdateAutoCheck = p.getOr(APP_UPDATE_AUTO_CHECK, d.appUpdateAutoCheck),
+                appUpdateLastCheck = p.getOr(APP_UPDATE_LAST_CHECK, d.appUpdateLastCheck),
+                appUpdateSnoozedVersion = p.getOr(APP_UPDATE_SNOOZED_VERSION, d.appUpdateSnoozedVersion),
+                appUpdateSnoozedUntil = p.getOr(APP_UPDATE_SNOOZED_UNTIL, d.appUpdateSnoozedUntil),
                 probeTimeoutSec = p.getOr(PROBE_TIMEOUT_SEC, d.probeTimeoutSec),
                 extractorArgs = p.getOr(EXTRACTOR_ARGS, d.extractorArgs),
             ).validated()
@@ -142,6 +150,10 @@ internal class DataStoreSettingsRepository @Inject constructor(
             p[AUTO_RESUME] = s.autoResume
             p[TRUE_BLACK] = s.trueBlack
             p[NOTIFICATION_PROMPT] = s.notificationPromptShown
+            p[APP_UPDATE_AUTO_CHECK] = s.appUpdateAutoCheck
+            p[APP_UPDATE_LAST_CHECK] = s.appUpdateLastCheck
+            p[APP_UPDATE_SNOOZED_VERSION] = s.appUpdateSnoozedVersion
+            p[APP_UPDATE_SNOOZED_UNTIL] = s.appUpdateSnoozedUntil
             p[PROBE_TIMEOUT_SEC] = s.probeTimeoutSec
             p[EXTRACTOR_ARGS] = s.extractorArgs
         }

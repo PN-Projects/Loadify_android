@@ -1,6 +1,9 @@
 package io.loadify.app
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -32,7 +35,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -80,7 +85,8 @@ private enum class Tab(val label: String, val icon: LoadifyIcon, val root: KClas
 
 /**
  * App root: navigation host, bottom tab bar (only on tab roots; hidden on Analyze, Options, the
- * practice guide and the other flow screens), app-wide snackbars, intent routing and the notification rationale.
+ * practice guide and the other flow screens), app-wide snackbars, intent routing, the notification
+ * rationale and the app-update sheet.
  */
 @Composable
 fun LoadifyApp(viewModel: AppViewModel = hiltViewModel()) {
@@ -97,6 +103,22 @@ fun LoadifyApp(viewModel: AppViewModel = hiltViewModel()) {
     val tab = Tab.entries.firstOrNull { entry?.destination?.hasRoute(it.root) == true }
 
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val update by viewModel.update.collectAsStateWithLifecycle()
+    val updateSheet by viewModel.updateSheet.collectAsStateWithLifecycle()
+    // Back from "Install unknown apps" or the installer: let the update pipeline continue.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onResumed()
+        onPauseOrDispose {}
+    }
+    ObserveEffects(viewModel.installConfirmations) { confirm ->
+        if (!startSafely(
+                context,
+                confirm,
+            )
+        ) {
+            showMessage("Couldn't open Android's installer. Get the update from GitHub.")
+        }
+    }
     ObserveEffects(viewModel.links) { incoming ->
         when (incoming) {
             is Incoming.Analyze -> nav.navigateToAnalyze(incoming.url)
@@ -174,7 +196,26 @@ fun LoadifyApp(viewModel: AppViewModel = hiltViewModel()) {
         }
     }
 
-    if (prompt) {
+    if (updateSheet) {
+        AppUpdateSheet(
+            state = update,
+            currentVersion = BuildConfig.VERSION_NAME,
+            actions = AppUpdateSheetActions(
+                onUpdate = viewModel::onUpdate,
+                onLater = viewModel::onUpdateSheetClosed,
+                onHide = viewModel::onHideUpdateSheet,
+                onCancel = viewModel::onCancelUpdate,
+                onAllowInstalls = {
+                    if (!startSafely(context, viewModel.installPermissionSettings())) {
+                        showMessage("Open Settings > Apps > Loadify > Install unknown apps.")
+                    }
+                },
+                onOpenLink = { url ->
+                    if (!startSafely(context, Intent(Intent.ACTION_VIEW, url.toUri()))) showMessage(url)
+                },
+            ),
+        )
+    } else if (prompt) {
         NotificationRationale(
             onAllow = {
                 viewModel.onPromptAnswered()
@@ -196,7 +237,15 @@ private fun NavHostController.navigateToTab(route: Any) {
     }
 }
 
-private fun needsNotificationPermission(context: android.content.Context): Boolean =
+/** Starts [intent]; false when no app can handle it (no browser, settings screen removed). */
+private fun startSafely(context: Context, intent: Intent): Boolean = try {
+    context.startActivity(intent)
+    true
+} catch (_: ActivityNotFoundException) {
+    false
+}
+
+private fun needsNotificationPermission(context: Context): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
         PackageManager.PERMISSION_GRANTED
